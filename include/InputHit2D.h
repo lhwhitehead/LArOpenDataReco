@@ -10,21 +10,17 @@
 
 #include "larpandoracontent/LArObjects/LArCaloHit.h"
 
-namespace pandora
-{
-    class Pandora;
+namespace pandora {
+  class Pandora;
 }
 
-namespace lar_open_data_reco
-{
+namespace lar_open_data_reco {
 
-/**
+  /**
  *  @brief  Class to store the 2D hits read from the HDF5 files
- */     
-class InputHit2D
-{
-public:
-
+ */
+  class InputHit2D {
+  public:
     /**
      *  @brief Constructor
      *
@@ -35,90 +31,78 @@ public:
      *  @param width the width of the pulse in time
      *  @param charge the raw charge of the hit
      */
-    InputHit2D(unsigned int id, unsigned int view, unsigned int wire, unsigned int tdc, unsigned int width, float charge);
+    InputHit2D(unsigned int id,
+               unsigned int view,
+               unsigned int wire,
+               unsigned int tdc,
+               unsigned int width,
+               float charge);
 
     /**
      *  @brief  Get the representation of the hit needed to create a Pandora CaloHit
      *
      *  @return the hit parameters
-     */     
-    lar_content::LArHitParameters ConvertToPandoraLArCaloHitParameters(const pandora::Pandora *pPandora) const;
+     */
+    lar_content::LArHitParameters ConvertToPandoraLArCaloHitParameters(
+      const pandora::Pandora* pPandora) const;
 
     /**
      *  @brief  Get the hit id
      *
      *  @return the hit id
-     */     
+     */
     unsigned int GetId() const;
 
     /**
      *  @brief  Get the readout plane view
      *
      *  @return the view
-     */     
+     */
     unsigned int GetView() const;
 
     /**
      *  @brief  Get the wire number
      *
      *  @return the wire number
-     */     
+     */
     unsigned int GetWire() const;
 
     /**
      *  @brief  Get the time tick
      *
      *  @return the time tick
-     */     
+     */
     unsigned int GetTdc() const;
 
     /**
      *  @brief  Get the hit width
      *
      *  @return the hit width
-     */     
+     */
     unsigned int GetWidth() const;
 
     /**
      *  @brief  Get the hit charge
      *
      *  @return the hit charge
-     */     
+     */
     float GetCharge() const;
 
-private:
-    unsigned int m_id;     ///< Hit id
-    unsigned int m_view;   ///< The readout plane
-    unsigned int m_wire;   ///< The wire number
-    unsigned int m_tdc;    ///< The time tick
-    unsigned int m_width;  ///< The width in time
-    float m_charge;        ///< The charge
-};
+  private:
+    unsigned int m_id;    ///< Hit id
+    unsigned int m_view;  ///< The readout plane
+    unsigned int m_wire;  ///< The wire number
+    unsigned int m_tdc;   ///< The time tick
+    unsigned int m_width; ///< The width in time
+    float m_charge;       ///< The charge
+  };
 
-inline unsigned int InputHit2D::GetId() const
-{
-    return m_id;
-}
-inline unsigned int InputHit2D::GetView() const
-{
-    return m_view;
-}
-inline unsigned int InputHit2D::GetWire() const
-{
-    return m_wire;
-}
-inline unsigned int InputHit2D::GetTdc() const
-{
-    return m_tdc;
-}
-inline unsigned int InputHit2D::GetWidth() const
-{
-    return m_width;
-}
-inline float InputHit2D::GetCharge() const
-{
-    return m_charge;
-}
+  inline unsigned int InputHit2D::GetId() const { return m_id; }
+  inline unsigned int InputHit2D::GetView() const { return m_view; }
+  inline unsigned int InputHit2D::GetWire() const { return m_wire; }
+  inline unsigned int InputHit2D::GetTdc() const { return m_tdc; }
+  inline unsigned int InputHit2D::GetWidth() const { return m_width; }
+  inline float InputHit2D::GetCharge() const { return m_charge; }
 
 } // namespace lar_open_data_reco
 

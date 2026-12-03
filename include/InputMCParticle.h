@@ -12,88 +12,100 @@
 
 #include "larpandoracontent/LArObjects/LArMCParticle.h"
 
-namespace lar_open_data_reco
-{
+namespace lar_open_data_reco {
 
-/**
+  /**
  *  @brief Class to store mc particles read from HDF5 files
  */
-class InputMCParticle
-{
-public:
-    InputMCParticle();
+  class InputMCParticle {
+  public:
+    /**
+     *  @brief  Constructor
+     *
+     *  @param  id the mc particle id
+     *  @param  parentId the parent mc particle id
+     *  @param  pdg the PDG code
+     *  @param  vertexPos the vertex position
+     *  @param  endPos the end position
+     *  @param  momentum the momentum when the mc particle was produced
+     */
+    InputMCParticle(const unsigned int id,
+                    const unsigned int parentId,
+                    const int pdg,
+                    const pandora::CartesianVector& vertexPos,
+                    const pandora::CartesianVector& endPos,
+                    const float momentum);
 
+    /**
+     *  @brief  Get the mc particle id
+     *
+     *  @return the mc particle id
+     */
     unsigned int GetId() const;
+
+    /**
+     *  @brief  Get the parent mc particle id
+     *
+     *  @return the parent mc particle id
+     */
     unsigned int GetParentId() const;
 
+    /**
+     *  @brief  Get the pdg code
+     *
+     *  @return the pdg code
+     */
     int GetPdgCode() const;
+
+    /**
+     *  @brief  Get the vertex position
+     *
+     *  @return the vertex position
+     */
     pandora::CartesianVector GetVertexPosition() const;
-    pandora::CartesianVector GetVertexDirection() const;
+
+    /**
+     *  @brief  Get the end position
+     *
+     *  @return the end position
+     */
     pandora::CartesianVector GetEndPosition() const;
-    pandora::CartesianVector GetEndDirection() const;
+
+    /**
+     *  @brief  Get the vertex momentum
+     *
+     *  @return the vertex momentum
+     */
     float GetVertexMomentum() const;
-    float GetEndMomentum() const;
 
-    lar_content::LArMCParticleParameters ConvertToPandoraLArMCParticleParameters() const; 
+    /**
+     *  @brief  Get the mc particle in a format to create a pandora::MCParticle
+     *
+     *  @return the mc particle particle parameters
+     */
+    lar_content::LArMCParticleParameters ConvertToPandoraLArMCParticleParameters() const;
 
-private:
+  private:
     unsigned int m_id;
     unsigned int m_parentId;
     int m_pdg;
     pandora::CartesianVector m_vertexPos;
-    pandora::CartesianVector m_vertexDir;
     pandora::CartesianVector m_endPos;
-    pandora::CartesianVector m_endDir;
     float m_vertexP;
-    float m_endP;
-};
+  };
 
-inline unsigned int InputMCParticle::GetId() const
-{
-    return m_id;
-}
+  inline unsigned int InputMCParticle::GetId() const { return m_id; }
 
-inline unsigned int InputMCParticle::GetParentId() const
-{
-    return m_parentId;
-}
+  inline unsigned int InputMCParticle::GetParentId() const { return m_parentId; }
 
-inline int InputMCParticle::GetPdgCode() const
-{
-    return m_pdg;
-}
+  inline int InputMCParticle::GetPdgCode() const { return m_pdg; }
 
-inline pandora::CartesianVector InputMCParticle::GetVertexPosition() const
-{
-    return m_vertexPos;
-}
+  inline pandora::CartesianVector InputMCParticle::GetVertexPosition() const { return m_vertexPos; }
 
-inline pandora::CartesianVector InputMCParticle::GetVertexDirection() const
-{
-    return m_vertexDir;
-}
+  inline pandora::CartesianVector InputMCParticle::GetEndPosition() const { return m_endPos; }
 
-inline pandora::CartesianVector InputMCParticle::GetEndPosition() const
-{
-    return m_endPos;
-}
-
-inline pandora::CartesianVector InputMCParticle::GetEndDirection() const
-{
-    return m_endDir;
-}
-
-inline float InputMCParticle::GetVertexMomentum() const
-{
-    return m_vertexP;
-}
-
-inline float InputMCParticle::GetEndMomentum() const
-{
-    return m_endP;
-}
+  inline float InputMCParticle::GetVertexMomentum() const { return m_vertexP; }
 
 } // namespace lar_open_data_reco
 
 #endif // #ifndef INPUT_MC_PARTICLE_H
-

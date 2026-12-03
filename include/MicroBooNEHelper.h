@@ -11,27 +11,31 @@
 
 #include "Objects/CartesianVector.h"
 
-namespace lar_open_data_reco
-{
+namespace lar_open_data_reco {
 
-class MicroBooNEHelper
-{
-public:
+  /**
+ *  @brief Class to provide MicroBooNE specific functionality
+ */
+  class MicroBooNEHelper {
+  public:
     /**
-     *  @brief Get the YZ position of the centre of a wire in view
+     *  @brief  Get the YZ position of the centre of a wire in view
      *
-     *  @param wire the wire number
-     *  @param view the readout view
+     *  @param  wire the wire number
+     *  @param  view the readout view
      *
      *  @return the corresponding YZ position
      */
-    static pandora::CartesianVector GetYZFromWire(
-        const unsigned int wire,
-        const unsigned int view);
+    static pandora::CartesianVector GetYZFromWire(const unsigned int wire, const unsigned int view);
 
+    /**
+     *  @brief  Convert time ticks to x position
+     *
+     *  @return the x coordinate
+     */
     static float GetXFromTime(const unsigned int tdc);
 
-private:
+  private:
     /**
      *  @brief Get the start position of a wire
      *
@@ -40,9 +44,8 @@ private:
      *
      *  @return the wire start position
      */
-    static pandora::CartesianVector GetWireStartPosition(
-        const unsigned int wire,
-        const unsigned int view);
+    static pandora::CartesianVector GetWireStartPosition(const unsigned int wire,
+                                                         const unsigned int view);
 
     /**
      *  @brief Get the end position of a wire
@@ -52,16 +55,18 @@ private:
      *
      *  @return the wire end position
      */
-    static pandora::CartesianVector GetWireEndPosition(
-        const unsigned int wire,
-        const unsigned int view);
+    static pandora::CartesianVector GetWireEndPosition(const unsigned int wire,
+                                                       const unsigned int view);
 
-    static void ValidateWire(
-        const unsigned int wire,
-        const unsigned int view);
-};
+    /**
+     *  @brief Make sure the wire is in the expected range
+     *
+     *  @param wire the wire number
+     *  @param view the readout view
+     */
+    static void ValidateWire(const unsigned int wire, const unsigned int view);
+  };
 
 } // namespace lar_open_data_reco
 
 #endif // MICROBOONE_HELPER_H
-
