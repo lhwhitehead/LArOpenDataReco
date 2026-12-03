@@ -2,6 +2,8 @@
 #include <string>
 #include <vector>
 
+#include "Pandora/PandoraEnumeratedTypes.h"
+
 #include "MicroBooNEHDF5Reader.h"
 
 namespace lar_open_data_reco {
@@ -57,7 +59,7 @@ namespace lar_open_data_reco {
       }
       hitOffset += nHits;
     }
-
+    std::cout << "Read " << allEvents.size() << " events" << std::endl;
     return allEvents;
   }
 
@@ -79,7 +81,7 @@ namespace lar_open_data_reco {
 
     InputEvent event;
     for (unsigned int h = 0; h < wires.size(); ++h) {
-      event.AddHit(InputHit2D(h, views[h], wires[h], times[h], widths[h], charges[h]));
+      event.AddHit(InputHit2D(h, static_cast<pandora::HitType>(views[h] + 4), wires[h], times[h], widths[h], charges[h]));
     }
     return event;
   }

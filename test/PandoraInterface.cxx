@@ -144,7 +144,8 @@ namespace lar_open_data_reco {
   {
     (void)parameters;
 
-    for (unsigned int e = 0; e < 10; ++e) {
+    for (unsigned int e = 0; e < parameters.m_nEventsToProcess; ++e) {
+      std::cout << "Processing event " << e << std::endl;
       PANDORA_THROW_RESULT_IF(
         STATUS_CODE_SUCCESS, !=, PandoraApi::SetEventInformation(*pPrimaryPandora, 1, 1, e));
       LArHitFactory hitFactory;
@@ -159,7 +160,7 @@ namespace lar_open_data_reco {
           !=,
           PandoraApi::CaloHit::Create(*pPrimaryPandora, hitParams, hitFactory));
       }
-
+      std::cout << " - created hits" << std::endl;
       PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::ProcessEvent(*pPrimaryPandora));
       PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::Reset(*pPrimaryPandora));
     }

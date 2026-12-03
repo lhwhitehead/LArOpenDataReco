@@ -1,13 +1,15 @@
 // All hard coded magic numbers here come from the open data github:
 // https://github.com/uboone/OpenSamples/blob/v02/microboone_utils.py
 
+#include "Pandora/PandoraEnumeratedTypes.h"
+
 #include "MicroBooNEHelper.h"
 
 using namespace pandora;
 
 namespace lar_open_data_reco {
 
-  CartesianVector MicroBooNEHelper::GetYZFromWire(const unsigned int wire, const unsigned int view)
+  CartesianVector MicroBooNEHelper::GetYZFromWire(const unsigned int wire, const HitType view)
   {
     CartesianVector startPos(GetWireStartPosition(wire, view));
     CartesianVector endPos(GetWireEndPosition(wire, view));
@@ -21,13 +23,13 @@ namespace lar_open_data_reco {
     return (static_cast<float>(tdc) - trigOffset) * time2cm;
   }
 
-  void MicroBooNEHelper::ValidateWire(const unsigned int wire, const unsigned int view)
+  void MicroBooNEHelper::ValidateWire(const unsigned int wire, const HitType view)
   {
-    if (view > 2)
+    if (view < TPC_VIEW_U || view > TPC_VIEW_W)
       throw std::out_of_range("MicroBooNEHelper: plane " + std::to_string(view) +
                               " is out of range");
 
-    const unsigned int maxWire = (view == 2) ? 3456 : 2400;
+    const unsigned int maxWire = (view == TPC_VIEW_W) ? 3456 : 2400;
 
     if (wire >= maxWire)
       throw std::out_of_range("MicroBooNEHelper: wire " + std::to_string(wire) +
@@ -35,47 +37,47 @@ namespace lar_open_data_reco {
   }
 
   CartesianVector MicroBooNEHelper::GetWireStartPosition(const unsigned int wire,
-                                                         const unsigned int view)
+                                                         const HitType view)
   {
     ValidateWire(wire, view);
 
     const float w = static_cast<float>(wire);
 
     switch (view) {
-    case 0:
+    case TPC_VIEW_U:
       return CartesianVector(0.f,
                              std::max(117.153f - 0.34641f * w, -115.505f),
                              std::max(-402.941f + 0.6f * w, 0.0352608f));
 
-    case 1:
+    case TPC_VIEW_V:
       return CartesianVector(-0.3f,
                              std::min(-115.213f + 0.34641f * w, 117.445f),
                              std::max(-402.941f + 0.6f * w, 0.0352608f));
 
-    case 2: return CartesianVector(-0.6f, -115.53f, 0.25f + 0.3f * w);
+    case TPC_VIEW_W: return CartesianVector(-0.6f, -115.53f, 0.25f + 0.3f * w);
 
     default: throw std::out_of_range("Invalid MicroBooNE plane");
     }
   }
 
   CartesianVector MicroBooNEHelper::GetWireEndPosition(const unsigned int wire,
-                                                       const unsigned int view)
+                                                       const HitType view)
   {
     ValidateWire(wire, view);
 
     const float w = static_cast<float>(wire);
 
     switch (view) {
-    case 0:
+    case TPC_VIEW_U:
       return CartesianVector(
         0.f, std::min(715.8006f - 0.34640f * w, 117.445f), std::min(0.541f + 0.6f * w, 1036.96f));
 
-    case 1:
+    case TPC_VIEW_V:
       return CartesianVector(-0.3f,
                              std::max(-713.8606f + 0.34640f * w, -115.505f),
                              std::min(0.541f + 0.6f * w, 1036.96f));
 
-    case 2: return CartesianVector(-0.6f, 117.47f, 0.25f + 0.3f * w);
+    case TPC_VIEW_W: return CartesianVector(-0.6f, 117.47f, 0.25f + 0.3f * w);
 
     default: throw std::out_of_range("Invalid MicroBooNE plane");
     }

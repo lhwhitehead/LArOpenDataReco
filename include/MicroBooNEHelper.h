@@ -10,6 +10,7 @@
 #define MICROBOONE_HELPER_H
 
 #include "Objects/CartesianVector.h"
+#include "Pandora/PandoraEnumeratedTypes.h"
 
 namespace lar_open_data_reco {
 
@@ -26,7 +27,7 @@ namespace lar_open_data_reco {
      *
      *  @return the corresponding YZ position
      */
-    static pandora::CartesianVector GetYZFromWire(const unsigned int wire, const unsigned int view);
+    static pandora::CartesianVector GetYZFromWire(const unsigned int wire, const pandora::HitType view);
 
     /**
      *  @brief  Convert time ticks to x position
@@ -45,7 +46,7 @@ namespace lar_open_data_reco {
      *  @return the wire start position
      */
     static pandora::CartesianVector GetWireStartPosition(const unsigned int wire,
-                                                         const unsigned int view);
+                                                         const pandora::HitType view);
 
     /**
      *  @brief Get the end position of a wire
@@ -56,7 +57,7 @@ namespace lar_open_data_reco {
      *  @return the wire end position
      */
     static pandora::CartesianVector GetWireEndPosition(const unsigned int wire,
-                                                       const unsigned int view);
+                                                       const pandora::HitType view);
 
     /**
      *  @brief Make sure the wire is in the expected range
@@ -64,7 +65,7 @@ namespace lar_open_data_reco {
      *  @param wire the wire number
      *  @param view the readout view
      */
-    static void ValidateWire(const unsigned int wire, const unsigned int view);
+    static void ValidateWire(const unsigned int wire, const pandora::HitType view);
   };
 
 } // namespace lar_open_data_reco

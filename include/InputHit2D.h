@@ -32,7 +32,7 @@ namespace lar_open_data_reco {
      *  @param charge the raw charge of the hit
      */
     InputHit2D(unsigned int id,
-               unsigned int view,
+               pandora::HitType view,
                unsigned int wire,
                unsigned int tdc,
                unsigned int width,
@@ -58,7 +58,7 @@ namespace lar_open_data_reco {
      *
      *  @return the view
      */
-    unsigned int GetView() const;
+    pandora::HitType GetView() const;
 
     /**
      *  @brief  Get the wire number
@@ -90,7 +90,7 @@ namespace lar_open_data_reco {
 
   private:
     unsigned int m_id;    ///< Hit id
-    unsigned int m_view;  ///< The readout plane
+    pandora::HitType m_view;  ///< The readout plane
     unsigned int m_wire;  ///< The wire number
     unsigned int m_tdc;   ///< The time tick
     unsigned int m_width; ///< The width in time
@@ -98,7 +98,7 @@ namespace lar_open_data_reco {
   };
 
   inline unsigned int InputHit2D::GetId() const { return m_id; }
-  inline unsigned int InputHit2D::GetView() const { return m_view; }
+  inline pandora::HitType InputHit2D::GetView() const { return m_view; }
   inline unsigned int InputHit2D::GetWire() const { return m_wire; }
   inline unsigned int InputHit2D::GetTdc() const { return m_tdc; }
   inline unsigned int InputHit2D::GetWidth() const { return m_width; }
