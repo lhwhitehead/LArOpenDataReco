@@ -12,13 +12,16 @@
 
 #include "larpandoracontent/LArObjects/LArMCParticle.h"
 
-namespace lar_open_data_reco {
+namespace lar_open_data_reco
+{
 
-  /**
+/**
  *  @brief Class to store mc particles read from HDF5 files
  */
-  class InputMCParticle {
-  public:
+class InputMCParticle
+{
+public:
+    InputMCParticle();
     /**
      *  @brief  Constructor
      *
@@ -29,12 +32,8 @@ namespace lar_open_data_reco {
      *  @param  endPos the end position
      *  @param  momentum the momentum when the mc particle was produced
      */
-    InputMCParticle(const unsigned int id,
-                    const unsigned int parentId,
-                    const int pdg,
-                    const pandora::CartesianVector& vertexPos,
-                    const pandora::CartesianVector& endPos,
-                    const float momentum);
+    InputMCParticle(const unsigned int id, const unsigned int parentId, const int pdg, const pandora::CartesianVector &vertexPos,
+        const pandora::CartesianVector &endPos, const float momentum);
 
     /**
      *  @brief  Get the mc particle id
@@ -72,11 +71,18 @@ namespace lar_open_data_reco {
     pandora::CartesianVector GetEndPosition() const;
 
     /**
-     *  @brief  Get the vertex momentum
+     *  @brief  Get the momentum
      *
-     *  @return the vertex momentum
+     *  @return the momentum
      */
-    float GetVertexMomentum() const;
+    float GetMomentum() const;
+
+    /**
+     *  @brief  Get the energy
+     *
+     *  @return the energy
+     */
+    float GetEnergy() const;
 
     /**
      *  @brief  Get the mc particle in a format to create a pandora::MCParticle
@@ -85,26 +91,50 @@ namespace lar_open_data_reco {
      */
     lar_content::LArMCParticleParameters ConvertToPandoraLArMCParticleParameters() const;
 
-  private:
+private:
     unsigned int m_id;
     unsigned int m_parentId;
     int m_pdg;
     pandora::CartesianVector m_vertexPos;
     pandora::CartesianVector m_endPos;
-    float m_vertexP;
-  };
+    float m_momentum;
+    float m_energy;
+};
 
-  inline unsigned int InputMCParticle::GetId() const { return m_id; }
+inline unsigned int InputMCParticle::GetId() const
+{
+    return m_id;
+}
 
-  inline unsigned int InputMCParticle::GetParentId() const { return m_parentId; }
+inline unsigned int InputMCParticle::GetParentId() const
+{
+    return m_parentId;
+}
 
-  inline int InputMCParticle::GetPdgCode() const { return m_pdg; }
+inline int InputMCParticle::GetPdgCode() const
+{
+    return m_pdg;
+}
 
-  inline pandora::CartesianVector InputMCParticle::GetVertexPosition() const { return m_vertexPos; }
+inline pandora::CartesianVector InputMCParticle::GetVertexPosition() const
+{
+    return m_vertexPos;
+}
 
-  inline pandora::CartesianVector InputMCParticle::GetEndPosition() const { return m_endPos; }
+inline pandora::CartesianVector InputMCParticle::GetEndPosition() const
+{
+    return m_endPos;
+}
 
-  inline float InputMCParticle::GetVertexMomentum() const { return m_vertexP; }
+inline float InputMCParticle::GetMomentum() const
+{
+    return m_momentum;
+}
+
+inline float InputMCParticle::GetEnergy() const
+{
+    return m_energy;
+}
 
 } // namespace lar_open_data_reco
 
