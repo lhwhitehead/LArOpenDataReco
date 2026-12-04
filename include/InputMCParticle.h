@@ -9,6 +9,7 @@
 #define INPUT_MC_PARTICLE_H 1
 
 #include "Objects/CartesianVector.h"
+#include "Pandora/Pandora.h"
 
 #include "larpandoracontent/LArObjects/LArMCParticle.h"
 
@@ -89,7 +90,7 @@ public:
      *
      *  @return the mc particle particle parameters
      */
-    lar_content::LArMCParticleParameters ConvertToPandoraLArMCParticleParameters() const;
+    lar_content::LArMCParticleParameters ConvertToPandoraLArMCParticleParameters(const pandora::Pandora *pPandora) const;
 
 private:
     unsigned int m_id;

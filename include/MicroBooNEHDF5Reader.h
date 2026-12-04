@@ -45,14 +45,15 @@ private:
     /**
      *  @brief  Fill the lookup maps to simplier table reading
      */
-    void BuildTableLookupMaps(const unsigned int nEvents, const std::vector<int> &hitTableIndex, const std::vector<int> &mcParticleTableIndex);
+    void BuildTableLookupMaps(const unsigned int nEvents, const std::vector<int> &hitTableIndex, const std::vector<int> &edepTableIndex,
+        const std::vector<int> &mcParticleTableIndex);
 
     /**
      *  @brief  Read a single event
      *
      *  @param  eventNumber the event number
      */
-     InputEvent ReadEvent(const unsigned int eventNumber);
+    InputEvent ReadEvent(const unsigned int eventNumber);
 
     /**
      *  @brief  Get the neutrino from the event table
@@ -60,21 +61,21 @@ private:
      *  @param  eventNumber the event number
      *  @param  event the event
      */
-     InputMCParticle ReadNeutrino(const unsigned int eventNumber, InputEvent &event);
+    InputMCParticle ReadNeutrino(const unsigned int eventNumber, InputEvent &event);
 
     /**
      *  @brief  Read the hits
      *
      *  @param  eventNumber the event number
      */
-     std::vector<InputHit2D> ReadHits(const unsigned int eventNumber);
+    std::vector<InputHit2D> ReadHits(const unsigned int eventNumber);
 
     /**
      *  @brief  Read the mc particles
      *
      *  @param  eventNumber the event number
      */
-     std::vector<InputMCParticle> ReadMCParticles(const unsigned int eventNumber);
+    std::vector<InputMCParticle> ReadMCParticles(const unsigned int eventNumber);
 
     /**
      *  @brief  Read the data from the HDF5 file
@@ -108,6 +109,7 @@ private:
     unsigned int m_nEventsToProcess;           ///< Number of events to process
     unsigned int m_nEventsToSkip;              ///< Number of hits to skip at the start of the file
     TableLookupMap m_hitTableLookupMap;        ///< Start row and number of rows to look up in hit table
+    TableLookupMap m_edepTableLookupMap;       ///< Start row and number of rows to look up in edep table
     TableLookupMap m_mcParticleTableLookupMap; ///< Start row and number of rows to look up in mc particle table
 };
 

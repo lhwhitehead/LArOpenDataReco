@@ -85,38 +85,83 @@ public:
      */
     float GetCharge() const;
 
+    /**
+     *  @brief  Add an MC contribution fraction
+     *
+     *  @param  g4Id the Geant4 Id of the MC particle
+     *  @param  frac the fraction of charge from the MC particle
+     */
+    void AddMCParticleContribution(const unsigned int g4Id, const float frac);
+
+    /**
+     *  @brief  Get the MC contribution map
+     *
+     *  @return the MC contribution map
+     */
+    std::map<unsigned int, float> GetMCParticleContributionMap() const;
+
 private:
-    unsigned int m_id;       ///< Hit id
-    pandora::HitType m_view; ///< The readout plane
-    unsigned int m_wire;     ///< The wire number
-    unsigned int m_tdc;      ///< The time tick
-    unsigned int m_width;    ///< The width in time
-    float m_charge;          ///< The charge
+    unsigned int m_id;                                 ///< Hit id
+    pandora::HitType m_view;                           ///< The readout plane
+    unsigned int m_wire;                               ///< The wire number
+    unsigned int m_tdc;                                ///< The time tick
+    unsigned int m_width;                              ///< The width in time
+    float m_charge;                                    ///< The charge
+    std::map<unsigned int, float> m_mcContributionMap; ///< Fraction of hit charge coming from different MC particles
 };
 
 inline unsigned int InputHit2D::GetId() const
 {
     return m_id;
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline pandora::HitType InputHit2D::GetView() const
 {
     return m_view;
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline unsigned int InputHit2D::GetWire() const
 {
     return m_wire;
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline unsigned int InputHit2D::GetTdc() const
 {
     return m_tdc;
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline unsigned int InputHit2D::GetWidth() const
 {
     return m_width;
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline float InputHit2D::GetCharge() const
 {
     return m_charge;
+}
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
+inline void InputHit2D::AddMCParticleContribution(const unsigned int g4Id, const float frac)
+{
+    m_mcContributionMap[g4Id] = frac;
+}
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
+inline std::map<unsigned int, float> InputHit2D::GetMCParticleContributionMap() const
+{
+    return m_mcContributionMap;
 }
 
 } // namespace lar_open_data_reco

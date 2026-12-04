@@ -16,6 +16,7 @@
 #include "larpandoracontent/LArControlFlow/MultiPandoraApi.h"
 #include "larpandoracontent/LArHelpers/LArPfoHelper.h"
 #include "larpandoracontent/LArObjects/LArCaloHit.h"
+#include "larpandoracontent/LArObjects/LArMCParticle.h"
 #include "larpandoracontent/LArPersistency/EventReadingAlgorithm.h"
 #include "larpandoracontent/LArPersistency/LArTPCFactory.h"
 #include "larpandoracontent/LArPlugins/LArPseudoLayerPlugin.h"
@@ -139,7 +140,8 @@ void ProcessEvents(const Parameters &parameters, const Pandora *const pPrimaryPa
     for (unsigned int e = 0; e < parameters.m_nEventsToProcess; ++e)
     {
         std::cout << "Processing event " << e << std::endl;
-        PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::SetEventInformation(*pPrimaryPandora, events[e].GetRunNumber(), events[e].GetSubrunNumber(), events[e].GetEventNumber()));
+        PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=,
+            PandoraApi::SetEventInformation(*pPrimaryPandora, events[e].GetRunNumber(), events[e].GetSubrunNumber(), events[e].GetEventNumber()));
         LArHitFactory hitFactory;
         const std::vector<InputHit2D> hits = events[e].GetHits();
 
@@ -148,8 +150,27 @@ void ProcessEvents(const Parameters &parameters, const Pandora *const pPrimaryPa
             const InputHit2D &hit = hits.at(h);
             lar_content::LArHitParameters hitParams = hit.ConvertToPandoraLArCaloHitParameters(pPrimaryPandora);
             PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::CaloHit::Create(*pPrimaryPandora, hitParams, hitFactory));
+
+            // Truth information
+            const std::map<unsigned int, float> mcContributionMap(hit.GetMCParticleContributionMap());
+            for (auto const &pair : mcContributionMap)
+                PandoraApi::SetCaloHitToMCParticleRelationship(
+                    *pPrimaryPandora, (void *)((intptr_t)hit.GetId()), (void *)((intptr_t)pair.first), pair.second);
         }
-        std::cout << " - created hits" << std::endl;
+
+        // Create MC particles
+        LArMCParticleFactory mcParticleFactory;
+        const std::vector<InputMCParticle> mcParticles = events[e].GetMCParticles();
+        for (unsigned int m = 0; m < mcParticles.size(); ++m)
+        {
+            const InputMCParticle &mcParticle = mcParticles.at(m);
+            lar_content::LArMCParticleParameters mcParams = mcParticle.ConvertToPandoraLArMCParticleParameters(pPrimaryPandora);
+            PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::MCParticle::Create(*pPrimaryPandora, mcParams, mcParticleFactory));
+
+            PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=,
+                PandoraApi::SetMCParentDaughterRelationship(
+                    *pPrimaryPandora, (void *)((intptr_t)mcParticle.GetParentId()), (void *)((intptr_t)mcParticle.GetId())));
+        }
         PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::ProcessEvent(*pPrimaryPandora));
         PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::Reset(*pPrimaryPandora));
     }

@@ -37,14 +37,27 @@ InputMCParticle::InputMCParticle(const unsigned int id, const unsigned int paren
     }
     catch (StatusCodeException)
     {
-        std::cout << "Particle not found in the PDG table... setting mass and energy to zero" << std::endl;
     }
 }
 
-LArMCParticleParameters InputMCParticle::ConvertToPandoraLArMCParticleParameters() const
+LArMCParticleParameters InputMCParticle::ConvertToPandoraLArMCParticleParameters(const Pandora *pPandora) const
 {
     LArMCParticleParameters mcParams;
 
+    mcParams.m_energy = m_energy;
+    mcParams.m_visibleEnergy = m_energy;
+    mcParams.m_vertex = m_vertexPos;
+    mcParams.m_endpoint = m_endPos;
+    mcParams.m_momentum = (m_endPos - m_vertexPos) * m_momentum;
+    mcParams.m_endDirection = CartesianVector(0.f, 0.f, 0.f);
+    mcParams.m_particleId = m_pdg;
+    mcParams.m_mcParticleType = MC_3D;
+    mcParams.m_pParentAddress = (void *)((intptr_t)m_id);
+    mcParams.m_nuanceCode = 2000;
+    mcParams.m_process = lar_content::MC_PROC_UNKNOWN;
+    mcParams.m_nTrajPoints = 0;
+    mcParams.m_trajPoints = {};
+    mcParams.m_isCC = false;
     return mcParams;
 }
 
