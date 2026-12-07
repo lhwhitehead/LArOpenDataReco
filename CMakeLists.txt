@@ -25,30 +25,81 @@ option(PANDORA_MONITORING "Build with PandoraMonitoring support" ON)
 option(LArOpenDataReco_BUILD_DOCS "Build documentation for ${PROJECT_NAME}" OFF)
 
 # Dependencies
-if (NOT TARGET PandoraPFA::PandoraSDK)
-    find_package(PandoraSDK REQUIRED)
+
+# Pandora SDK
+if(NOT TARGET PandoraPFA::PandoraSDK)
+    find_package(PandoraSDK 05.02.00 REQUIRED)
 endif()
-if (NOT TARGET PandoraPFA::LArContent)
-    find_package(larpandoracontent REQUIRED)
+
+# LArContent
+if(TARGET PandoraPFA::LArContent)
+    # Standalone Pandora
+    set(LAR_CONTENT_TARGET PandoraPFA::LArContent)
+
+elseif(TARGET larpandoracontent::LArPandoraContent)
+    # LArSoft
+    set(LAR_CONTENT_TARGET larpandoracontent::LArPandoraContent)
+
+else()
+    # Try standalone LArContent first
+    find_package(LArContent 05.05.00 QUIET CONFIG)
+
+    if(TARGET PandoraPFA::LArContent)
+        set(LAR_CONTENT_TARGET PandoraPFA::LArContent)
+    else()
+        # Fall back to the LArSoft package
+        find_package(larpandoracontent REQUIRED)
+
+        if(TARGET larpandoracontent::LArPandoraContent)
+            set(LAR_CONTENT_TARGET larpandoracontent::LArPandoraContent)
+        else()
+            message(FATAL_ERROR
+                "Could not find a supported LArContent target")
+        endif()
+    endif()
 endif()
-if (NOT TARGET HDF5::HDF5)
+
+message(STATUS "Using LArContent target: ${LAR_CONTENT_TARGET}")
+
+# Optional DL content
+if(PANDORA_LIBTORCH)
+
+    if(TARGET PandoraPFA::LArDLContent)
+        # Standalone Pandora
+        set(LAR_DL_CONTENT_TARGET PandoraPFA::LArDLContent)
+
+    elseif(TARGET larpandoracontent::LArPandoraDLContent)
+        # LArSoft
+        set(LAR_DL_CONTENT_TARGET
+            larpandoracontent::LArPandoraDLContent)
+
+    else()
+        # Try standalone DL package
+        find_package(LArDLContent 05.05.00 QUIET CONFIG)
+
+        if(TARGET PandoraPFA::LArDLContent)
+            set(LAR_DL_CONTENT_TARGET PandoraPFA::LArDLContent)
+        else()
+            # LArSoft fallback: locate the DL library directly
+            find_library(
+                LARPANDORA_DL_LIBRARY
+                NAMES LArPandoraDLContent
+                PATHS "$ENV{LARPANDORACONTENT_LIB}"
+                REQUIRED
+            )
+
+            set(LAR_DL_CONTENT_TARGET ${LARPANDORA_DL_LIBRARY})
+        endif()
+    endif()
+
+    message(STATUS "Using LArDLContent target: ${LAR_DL_CONTENT_TARGET}")
+
+endif()
+
+# HDF5
+if(NOT TARGET HDF5::HDF5)
     find_package(HDF5 REQUIRED COMPONENTS CXX)
 endif()
-
-#if(PANDORA_LIBTORCH)
-#    find_library(
-#        LARPANDORA_DL_LIBRARY
-#        NAMES LArPandoraDLContent
-#        PATHS "$ENV{LARPANDORACONTENT_LIB}"
-#        REQUIRED
-#    )
-#
-#    message(STATUS "Found Pandora DL library: ${LARPANDORA_DL_LIBRARY}")
-#endif()
-
-#if(PANDORA_LIBTORCH)
-#    find_package(larpandoradlcontent REQUIRED)
-#endif()
 
 if(PANDORA_MONITORING)
     if (NOT TARGET PandoraPFA::PandoraMonitoring)
@@ -67,10 +118,9 @@ target_include_directories(${PROJECT_NAME} PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     PandoraPFA::PandoraSDK
-    larpandoracontent::LArPandoraContent
+    ${LAR_CONTENT_TARGET}
     HDF5::HDF5
 )
-
 
 # --- Executable ---
 
@@ -92,13 +142,12 @@ target_compile_options(PandoraInterface PRIVATE
 target_link_libraries(PandoraInterface PRIVATE
     ${PROJECT_NAME}
     PandoraPFA::PandoraSDK
-    larpandoracontent::LArPandoraContent
+    ${LAR_CONTENT_TARGET}
     HDF5::HDF5
 )
 
 if(PANDORA_LIBTORCH)
-#    target_link_libraries(PandoraInterface PRIVATE ${LARPANDORA_DL_LIBRARY})
-    target_link_libraries(PandoraInterface PRIVATE larpandoracontent::LArPandoraDLContent)
+    target_link_libraries(PandoraInterface PRIVATE ${LAR_DL_CONTENT_TARGET})
     target_compile_definitions(PandoraInterface PRIVATE -DLIBTORCH_DL=1)
 endif()
 
@@ -114,7 +163,7 @@ if(PANDORA_MONITORING)
 endif()
 
 # Optional documents
-if(LArReco_BUILD_DOCS)
+if(LArOpenDataReco_BUILD_DOCS)
     add_subdirectory(doc)
 endif()
 
