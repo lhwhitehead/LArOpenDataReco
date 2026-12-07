@@ -34,7 +34,8 @@ public:
      *  @param width the width of the pulse in time
      *  @param charge the raw charge of the hit
      */
-    InputHit2D(unsigned int id, pandora::HitType view, unsigned int wire, unsigned int tdc, unsigned int width, float charge);
+    InputHit2D(const unsigned int id, const pandora::HitType view, const unsigned int wire, const unsigned int tdc,
+        const unsigned int width, const float charge);
 
     /**
      *  @brief  Get the representation of the hit needed to create a Pandora CaloHit

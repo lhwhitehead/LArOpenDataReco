@@ -81,7 +81,7 @@ public:
      *
      *  @param  mcParticle the mc particle to add
      */
-    void AddMCParticle(InputMCParticle mcParticle);
+    void AddMCParticle(const InputMCParticle mcParticle);
 
     /**
      *  @brief  Add mc particles to the event
@@ -153,7 +153,7 @@ inline unsigned int InputEvent::GetEventNumber() const
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline void InputEvent::AddHit(InputHit2D hit)
+inline void InputEvent::AddHit(const InputHit2D hit)
 {
     m_hits.emplace_back(hit);
 }
@@ -174,7 +174,7 @@ inline std::vector<InputHit2D> InputEvent::GetHits() const
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline void InputEvent::AddMCParticle(InputMCParticle mcParticle)
+inline void InputEvent::AddMCParticle(const InputMCParticle mcParticle)
 {
     m_mcParticles.emplace_back(mcParticle);
 }

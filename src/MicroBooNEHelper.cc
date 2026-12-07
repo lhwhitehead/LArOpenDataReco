@@ -29,8 +29,8 @@ CartesianVector MicroBooNEHelper::GetYZFromWire(const unsigned int wire, const H
 
 float MicroBooNEHelper::GetXFromTime(const unsigned int tdc)
 {
-    const float time2cm{0.0548965f}; //accounts for sampling and drift velocity
-    const float trigOffset{800.f};
+    constexpr float time2cm{0.0548965f}; //accounts for sampling and drift velocity
+    constexpr float trigOffset{800.f};
     return (static_cast<float>(tdc) - trigOffset) * time2cm;
 }
 

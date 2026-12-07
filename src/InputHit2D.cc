@@ -16,7 +16,8 @@
 namespace lar_open_data_reco
 {
 
-InputHit2D::InputHit2D(unsigned int id, pandora::HitType view, unsigned int wire, unsigned int tdc, unsigned int width, float charge) :
+InputHit2D::InputHit2D(const unsigned int id, const pandora::HitType view, const unsigned int wire, const unsigned int tdc,
+    const unsigned int width, const float charge) :
     m_id(id),
     m_view(view),
     m_wire(wire),
