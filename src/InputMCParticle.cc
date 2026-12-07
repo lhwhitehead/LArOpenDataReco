@@ -1,3 +1,11 @@
+/**
+ *  @file   LArOpenDataReco/src/InputMCParticle.cc
+ * 
+ *  @brief  Implementation file for InputMCParticle.
+ * 
+ *  $Log: $
+ */
+
 #include "Pandora/PdgTable.h"
 
 #include "InputMCParticle.h"
@@ -19,6 +27,8 @@ InputMCParticle::InputMCParticle() :
 {
 }
 
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 InputMCParticle::InputMCParticle(const unsigned int id, const unsigned int parentId, const int pdg, const CartesianVector &vertexPos,
     const CartesianVector &endPos, const float momentum) :
     m_id(id),
@@ -37,8 +47,11 @@ InputMCParticle::InputMCParticle(const unsigned int id, const unsigned int paren
     }
     catch (StatusCodeException)
     {
+        std::cerr << "InputMCParticle: particle of type " << pdg << " not found in pandora::PdgTable. Setting mass and energy to zero" << std::endl;
     }
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
 
 LArMCParticleParameters InputMCParticle::ConvertToPandoraLArMCParticleParameters(const Pandora *pPandora) const
 {

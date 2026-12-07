@@ -1,3 +1,11 @@
+/**
+ *  @file   LArOpenDataReco/src/MicroBooNEHelper.cc
+ * 
+ *  @brief  Implementation file for MicroBooNEHelper
+ * 
+ *  $Log: $
+ */
+
 // All hard coded magic numbers here come from the open data github:
 // https://github.com/uboone/OpenSamples/blob/v02/microboone_utils.py
 
@@ -17,12 +25,16 @@ CartesianVector MicroBooNEHelper::GetYZFromWire(const unsigned int wire, const H
     return (startPos + endPos) * 0.5f;
 }
 
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 float MicroBooNEHelper::GetXFromTime(const unsigned int tdc)
 {
     const float time2cm{0.0548965f}; //accounts for sampling and drift velocity
     const float trigOffset{800.f};
     return (static_cast<float>(tdc) - trigOffset) * time2cm;
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
 
 void MicroBooNEHelper::ValidateWire(const unsigned int wire, const HitType view)
 {
@@ -34,6 +46,8 @@ void MicroBooNEHelper::ValidateWire(const unsigned int wire, const HitType view)
     if (wire >= maxWire)
         throw std::out_of_range("MicroBooNEHelper: wire " + std::to_string(wire) + " is out of range for plane " + std::to_string(view));
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
 
 CartesianVector MicroBooNEHelper::GetWireStartPosition(const unsigned int wire, const HitType view)
 {
@@ -56,6 +70,8 @@ CartesianVector MicroBooNEHelper::GetWireStartPosition(const unsigned int wire, 
             throw std::out_of_range("Invalid MicroBooNE plane");
     }
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
 
 CartesianVector MicroBooNEHelper::GetWireEndPosition(const unsigned int wire, const HitType view)
 {

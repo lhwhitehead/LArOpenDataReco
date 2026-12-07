@@ -120,6 +120,9 @@ private:
     bool m_isCC;                                ///< Is this a charged-current event?
 };
 
+//-----------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline void InputEvent::SetEventHeader(const unsigned int run, const unsigned int subrun, const unsigned int event)
 {
     m_run = run;
@@ -127,55 +130,77 @@ inline void InputEvent::SetEventHeader(const unsigned int run, const unsigned in
     m_event = event;
 }
 
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline unsigned int InputEvent::GetRunNumber() const
 {
     return m_run;
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
 
 inline unsigned int InputEvent::GetSubrunNumber() const
 {
     return m_subrun;
 }
 
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline unsigned int InputEvent::GetEventNumber() const
 {
     return m_event;
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
 
 inline void InputEvent::AddHit(InputHit2D hit)
 {
     m_hits.emplace_back(hit);
 }
 
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline void InputEvent::AddHits(const std::vector<InputHit2D> &hits)
 {
     m_hits.insert(m_hits.end(), hits.begin(), hits.end());
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
 
 inline std::vector<InputHit2D> InputEvent::GetHits() const
 {
     return m_hits;
 }
 
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline void InputEvent::AddMCParticle(InputMCParticle mcParticle)
 {
     m_mcParticles.emplace_back(mcParticle);
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
 
 inline void InputEvent::AddMCParticles(const std::vector<InputMCParticle> &mcParticles)
 {
     m_mcParticles.insert(m_mcParticles.end(), mcParticles.begin(), mcParticles.end());
 }
 
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline std::vector<InputMCParticle> InputEvent::GetMCParticles() const
 {
     return m_mcParticles;
 }
 
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline void InputEvent::SetIsCC(const bool isCC)
 {
     m_isCC = isCC;
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
 
 inline bool InputEvent::GetIsCC() const
 {

@@ -1,3 +1,10 @@
+/**
+ *  @file   LArOpenDataReco/src/MicroBooNEHDF5Reader.cc
+ * 
+ *  @brief  Implementation file for MicroBooNEHDF5Reader
+ * 
+ *  $Log: $
+ */
 #include <iostream>
 #include <string>
 #include <vector>

@@ -1,3 +1,11 @@
+/**
+ *  @file   LArOpenDataReco/src/InputHit2D.cc
+ * 
+ *  @brief  Implementation file for InputHit2D.
+ * 
+ *  $Log: $
+ */
+
 #include "Managers/PluginManager.h"
 #include "Pandora/Pandora.h"
 #include "Plugins/LArTransformationPlugin.h"
@@ -17,6 +25,8 @@ InputHit2D::InputHit2D(unsigned int id, pandora::HitType view, unsigned int wire
     m_charge(charge)
 {
 }
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
 
 lar_content::LArHitParameters InputHit2D::ConvertToPandoraLArCaloHitParameters(const pandora::Pandora *pPandora) const
 {

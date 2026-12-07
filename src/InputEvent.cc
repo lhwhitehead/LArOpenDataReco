@@ -1,3 +1,11 @@
+/**
+ *  @file   LArOpenDataReco/src/InputEvent.cc
+ * 
+ *  @brief  Implementation file for InputEvent.
+ * 
+ *  $Log: $
+ */
+
 #include "InputEvent.h"
 
 namespace lar_open_data_reco

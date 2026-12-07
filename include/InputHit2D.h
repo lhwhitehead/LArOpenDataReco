@@ -110,6 +110,9 @@ private:
     std::map<unsigned int, float> m_mcContributionMap; ///< Fraction of hit charge coming from different MC particles
 };
 
+//-----------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
 inline unsigned int InputHit2D::GetId() const
 {
     return m_id;
