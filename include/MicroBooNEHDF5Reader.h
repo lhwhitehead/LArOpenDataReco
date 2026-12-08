@@ -68,7 +68,7 @@ private:
      *
      *  @param  eventNumber the event number
      */
-    std::vector<InputHit2D> ReadHits(const unsigned int eventNumber);
+    std::vector<InputWireHit> ReadHits(const unsigned int eventNumber);
 
     /**
      *  @brief  Read the mc particles

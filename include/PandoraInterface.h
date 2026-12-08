@@ -60,10 +60,11 @@ void CreatePandoraInstances(const Parameters &parameters, const pandora::Pandora
 /**
  *  @brief  Process events using the supplied pandora instances
  *
+ *  @param  parameters the executable steering parameters
  *  @param  pPrimaryPandora the address of the primary pandora instance
  *  @param  events the vector events to process
  */
-void ProcessEvents(const pandora::Pandora *const pPrimaryPandora, const std::vector<InputEvent> &events);
+void ProcessEvents(const Parameters &parameters, const pandora::Pandora *const pPrimaryPandora, const std::vector<InputEvent> &events);
 
 /**
  *  @brief  Parse the command line arguments, setting the application parameters

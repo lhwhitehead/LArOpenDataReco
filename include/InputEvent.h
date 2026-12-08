@@ -8,7 +8,7 @@
 #ifndef INPUT_EVENT_H
 #define INPUT_EVENT_H 1
 
-#include "InputHit2D.h"
+#include "InputWireHit.h"
 #include "InputMCParticle.h"
 
 namespace lar_open_data_reco
@@ -60,21 +60,21 @@ public:
      *
      *  @param  hit the hit to add
      */
-    void AddHit(InputHit2D hit);
+    void AddHit(InputWireHit hit);
 
     /**
      *  @brief  Add a hit to the event
      *
      *  @param  hits the hits to add
      */
-    void AddHits(const std::vector<InputHit2D> &hits);
+    void AddHits(const std::vector<InputWireHit> &hits);
 
     /**
      *  @brief  Get the hits from the event
      *
      *  @return the vector of hits 
      */
-    std::vector<InputHit2D> GetHits() const;
+    std::vector<InputWireHit> GetHits() const;
 
     /**
      *  @brief  Add an mc particle to the event
@@ -115,7 +115,7 @@ private:
     unsigned int m_run;                         ///< The run number
     unsigned int m_subrun;                      ///< The subrun number
     unsigned int m_event;                       ///< The event number
-    std::vector<InputHit2D> m_hits;             ///< The hits in the event
+    std::vector<InputWireHit> m_hits;             ///< The hits in the event
     std::vector<InputMCParticle> m_mcParticles; ///< The mc particles in the event
     bool m_isCC;                                ///< Is this a charged-current event?
 };
@@ -153,21 +153,21 @@ inline unsigned int InputEvent::GetEventNumber() const
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline void InputEvent::AddHit(const InputHit2D hit)
+inline void InputEvent::AddHit(const InputWireHit hit)
 {
     m_hits.emplace_back(hit);
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline void InputEvent::AddHits(const std::vector<InputHit2D> &hits)
+inline void InputEvent::AddHits(const std::vector<InputWireHit> &hits)
 {
     m_hits.insert(m_hits.end(), hits.begin(), hits.end());
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline std::vector<InputHit2D> InputEvent::GetHits() const
+inline std::vector<InputWireHit> InputEvent::GetHits() const
 {
     return m_hits;
 }

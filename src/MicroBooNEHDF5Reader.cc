@@ -152,7 +152,7 @@ InputEvent MicroBooNEHDF5Reader::ReadEvent(const unsigned int eventNumber)
         return event;
     }
 
-    std::vector<InputHit2D> hits(this->ReadHits(eventNumber));
+    std::vector<InputWireHit> hits(this->ReadHits(eventNumber));
     event.AddHits(hits);
 
     InputMCParticle neutrino(this->ReadNeutrino(eventNumber, event));
@@ -169,7 +169,7 @@ InputEvent MicroBooNEHDF5Reader::ReadEvent(const unsigned int eventNumber)
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-std::vector<InputHit2D> MicroBooNEHDF5Reader::ReadHits(const unsigned int eventNumber)
+std::vector<InputWireHit> MicroBooNEHDF5Reader::ReadHits(const unsigned int eventNumber)
 {
     // Read the required hit information
     H5::Group hitGroup = m_h5File.openGroup("hit_table");
@@ -197,10 +197,10 @@ std::vector<InputHit2D> MicroBooNEHDF5Reader::ReadHits(const unsigned int eventN
         hitG4IdMap[edep_hit_ids.at(i)].emplace_back(edep_g4_ids.at(i));
     }
 
-    std::vector<InputHit2D> hits;
+    std::vector<InputWireHit> hits;
     for (unsigned int h = 0; h < wires.size(); ++h)
     {
-        InputHit2D hit(h, static_cast<HitType>(views[h] + 4), wires[h], times[h], widths[h], charges[h]);
+        InputWireHit hit(h, static_cast<HitType>(views[h] + 4), wires[h], times[h], widths[h], charges[h]);
 
         // Look for truth contribution information
         if (hitG4IdMap.count(h))

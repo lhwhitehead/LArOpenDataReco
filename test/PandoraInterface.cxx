@@ -27,7 +27,7 @@
 #endif
 
 #include "InputEvent.h"
-#include "InputHit2D.h"
+#include "InputWireHit.h"
 #include "MicroBooNEHDF5Reader.h"
 #include "PandoraInterface.h"
 
@@ -125,7 +125,7 @@ void CreatePandoraInstances(const Parameters &parameters, const Pandora *&pPrima
 
 //------------------------------------------------------------------------------------------------------------------------------------------
 
-void ProcessEvents(const Pandora *const pPrimaryPandora, const std::vector<InputEvent> &events)
+void ProcessEvents(const Parameters &parameters, const Pandora *const pPrimaryPandora, const std::vector<InputEvent> &events)
 {
     for (unsigned int e = 0; e < parameters.m_nEventsToProcess; ++e)
     {
@@ -133,11 +133,11 @@ void ProcessEvents(const Pandora *const pPrimaryPandora, const std::vector<Input
         PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=,
             PandoraApi::SetEventInformation(*pPrimaryPandora, events[e].GetRunNumber(), events[e].GetSubrunNumber(), events[e].GetEventNumber()));
         LArHitFactory hitFactory;
-        const std::vector<InputHit2D> hits = events[e].GetHits();
+        const std::vector<InputWireHit> hits = events[e].GetHits();
 
         for (unsigned int h = 0; h < hits.size(); ++h)
         {
-            const InputHit2D &hit = hits.at(h);
+            const InputWireHit &hit = hits.at(h);
             lar_content::LArHitParameters hitParams = hit.ConvertToPandoraLArHitParameters(pPrimaryPandora);
             PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::CaloHit::Create(*pPrimaryPandora, hitParams, hitFactory));
 
