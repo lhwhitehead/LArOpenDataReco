@@ -148,7 +148,7 @@ void ProcessEvents(const Parameters &parameters, const Pandora *const pPrimaryPa
         for (unsigned int h = 0; h < hits.size(); ++h)
         {
             const InputHit2D &hit = hits.at(h);
-            lar_content::LArHitParameters hitParams = hit.ConvertToPandoraLArCaloHitParameters(pPrimaryPandora);
+            lar_content::LArHitParameters hitParams = hit.ConvertToPandoraLArHitParameters(pPrimaryPandora);
             PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::CaloHit::Create(*pPrimaryPandora, hitParams, hitFactory));
 
             // Truth information

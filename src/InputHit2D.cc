@@ -29,7 +29,7 @@ InputHit2D::InputHit2D(const unsigned int id, const pandora::HitType view, const
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-lar_content::LArHitParameters InputHit2D::ConvertToPandoraLArCaloHitParameters(const pandora::Pandora *pPandora) const
+lar_content::LArHitParameters InputHit2D::ConvertToPandoraLArHitParameters(const pandora::Pandora *pPandora) const
 {
     // Some magic numbers here from
     // https://github.com/LArSoft/larpandora/blob/develop/larpandora/LArPandoraInterface/LArPandoraInput.cxx

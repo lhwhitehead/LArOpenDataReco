@@ -42,7 +42,7 @@ public:
      *
      *  @return the hit parameters
      */
-    lar_content::LArHitParameters ConvertToPandoraLArCaloHitParameters(const pandora::Pandora *pPandora) const;
+    lar_content::LArHitParameters ConvertToPandoraLArHitParameters(const pandora::Pandora *pPandora) const;
 
     /**
      *  @brief  Get the hit id

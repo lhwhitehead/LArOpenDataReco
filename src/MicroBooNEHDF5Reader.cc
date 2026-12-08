@@ -198,7 +198,6 @@ std::vector<InputHit2D> MicroBooNEHDF5Reader::ReadHits(const unsigned int eventN
     }
 
     std::vector<InputHit2D> hits;
-    unsigned int nPrinted{0};
     for (unsigned int h = 0; h < wires.size(); ++h)
     {
         InputHit2D hit(h, static_cast<HitType>(views[h] + 4), wires[h], times[h], widths[h], charges[h]);
