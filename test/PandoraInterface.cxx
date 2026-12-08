@@ -56,7 +56,7 @@ int main(int argc, char *argv[])
             return 1;
 
 #ifdef MONITORING
-        TApplication *pTApplication = new TApplication("LArReco", &argc, argv);
+        TApplication *pTApplication = new TApplication("LArOpenDataReco", &argc, argv);
         pTApplication->SetReturnFromRun(kTRUE);
 #endif
         CreatePandoraInstances(parameters, pPrimaryPandora);
@@ -100,10 +100,8 @@ void CreatePandoraInstances(const Parameters &parameters, const Pandora *&pPrima
     PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, LArContent::RegisterAlgorithms(*pPrimaryPandora));
 #ifdef LIBTORCH_DL
     PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, LArDLContent::RegisterAlgorithms(*pPrimaryPandora));
-    std::cout << "Registed DL content" << std::endl;
 #endif
     PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, LArContent::RegisterBasicPlugins(*pPrimaryPandora));
-    std::cout << "Registered algorithms and plugins" << std::endl;
 
     if (!pPrimaryPandora)
         throw StatusCodeException(STATUS_CODE_FAILURE);
@@ -115,28 +113,20 @@ void CreatePandoraInstances(const Parameters &parameters, const Pandora *&pPrima
     PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::SetPseudoLayerPlugin(*pPrimaryPandora, new lar_content::LArPseudoLayerPlugin));
     PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=,
         PandoraApi::SetLArTransformationPlugin(*pPrimaryPandora, new lar_content::LArRotationalTransformationPlugin));
-    std::cout << "Set up plugins" << std::endl;
 
     XmlFileReader geometryReader(*pPrimaryPandora, parameters.m_geometryFileName);
     geometryReader.SetFactory(new LArTPCFactory());
     geometryReader.SetSchemaCheckPolicy(SCHEMA_CHECK_FAIL);
     PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, geometryReader.ReadGlobalHeader());
     PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, geometryReader.ReadGeometry());
-    std::cout << "Read geometry XML file successfully" << std::endl;
 
     PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::ReadSettings(*pPrimaryPandora, parameters.m_settingsFile));
-    std::cout << "Read settings XML file successfully" << std::endl;
-
-    std::cout << "Geometry contains " << pPrimaryPandora->GetGeometry()->GetLArTPCMap().size() << " LArTPCs and "
-              << pPrimaryPandora->GetGeometry()->GetDetectorGapList().size() << " gaps" << std::endl;
 }
 
 //------------------------------------------------------------------------------------------------------------------------------------------
 
-void ProcessEvents(const Parameters &parameters, const Pandora *const pPrimaryPandora, const std::vector<InputEvent> &events)
+void ProcessEvents(const Pandora *const pPrimaryPandora, const std::vector<InputEvent> &events)
 {
-    (void)parameters;
-
     for (unsigned int e = 0; e < parameters.m_nEventsToProcess; ++e)
     {
         std::cout << "Processing event " << e << std::endl;
@@ -344,13 +334,6 @@ bool ProcessRecoOption(const std::string &recoOption, Parameters &parameters)
 
 void ProcessExternalParameters(const Parameters &parameters, const Pandora *const pPandora)
 {
-    //    auto *const pEventReadingParameters = new lar_content::EventReadingAlgorithm::ExternalEventReadingParameters;
-    //    pEventReadingParameters->m_geometryFileName = parameters.m_geometryFileName;
-    //    pEventReadingParameters->m_eventFileName = parameters.m_eventFileName;
-    //    if (parameters.m_nEventsToSkip.IsInitialized())
-    //        pEventReadingParameters->m_skipToEvent = parameters.m_nEventsToSkip.Get();
-    //    PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::SetExternalParameters(*pPandora, "LArEventReading", pEventReadingParameters));
-
     auto *const pEventSteeringParameters = new lar_content::MasterAlgorithm::ExternalSteeringParameters;
     pEventSteeringParameters->m_shouldRunAllHitsCosmicReco = parameters.m_shouldRunAllHitsCosmicReco;
     pEventSteeringParameters->m_shouldRunStitching = parameters.m_shouldRunStitching;
@@ -360,12 +343,10 @@ void ProcessExternalParameters(const Parameters &parameters, const Pandora *cons
     pEventSteeringParameters->m_shouldRunCosmicRecoOption = parameters.m_shouldRunCosmicRecoOption;
     pEventSteeringParameters->m_shouldPerformSliceId = parameters.m_shouldPerformSliceId;
     pEventSteeringParameters->m_printOverallRecoStatus = parameters.m_printOverallRecoStatus;
-    //    PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::SetExternalParameters(*pPandora, "LArMaster", pEventSteeringParameters));
     PANDORA_THROW_RESULT_IF(pandora::STATUS_CODE_SUCCESS, !=,
         pandora::ExternallyConfiguredAlgorithm::SetExternalParameters(*pPandora, "LArMaster", pEventSteeringParameters));
 
 #ifdef LIBTORCH_DL
-    std::cout << "Setting up LArDLMaster " << std::endl;
     auto *const pEventSteeringParametersCopy = new lar_content::MasterAlgorithm::ExternalSteeringParameters(*pEventSteeringParameters);
     PANDORA_THROW_RESULT_IF(pandora::STATUS_CODE_SUCCESS, !=,
         pandora::ExternallyConfiguredAlgorithm::SetExternalParameters(*pPandora, "LArDLMaster", pEventSteeringParametersCopy));
