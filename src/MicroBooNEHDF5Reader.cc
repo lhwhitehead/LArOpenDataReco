@@ -12,16 +12,19 @@
 #include "Pandora/PandoraEnumeratedTypes.h"
 
 #include "MicroBooNEHDF5Reader.h"
+#include "MicroBooNEHelper.h"
 
 using namespace pandora;
 
 namespace lar_open_data_reco
 {
 
-MicroBooNEHDF5Reader::MicroBooNEHDF5Reader(const std::string fileName, const int nEventsToProcess, const unsigned int nEventsToSkip) :
+MicroBooNEHDF5Reader::MicroBooNEHDF5Reader(
+    const std::string fileName, const int nEventsToProcess, const unsigned int nEventsToSkip, const Pandora *pPandora) :
     m_h5File(fileName, H5F_ACC_RDONLY),
     m_nEventsToProcess(nEventsToProcess),
-    m_nEventsToSkip(nEventsToSkip)
+    m_nEventsToSkip(nEventsToSkip),
+    m_pPandora(pPandora)
 {
 }
 
@@ -34,22 +37,27 @@ std::vector<InputEvent> MicroBooNEHDF5Reader::ReadAllEvents()
     const std::vector<int> eventIds(this->ReadDataset<int>(eventGroup, "event_id", H5::PredType::NATIVE_INT));
     const unsigned int nEvents(eventIds.size() / 3);
 
-    H5::Group hitGroup = m_h5File.openGroup("hit_table");
+    H5::Group wireHitGroup = m_h5File.openGroup("hit_table");
     // This gives us the number of hits per event:
     // - Even indices give the event number, and odd, the number of hits
-    const std::vector<int> hitSeqCnt(this->ReadDataset<int>(hitGroup, "event_id.seq_cnt", H5::PredType::NATIVE_INT));
+    const std::vector<int> wireHitSeqCnt(this->ReadDataset<int>(wireHitGroup, "event_id.seq_cnt", H5::PredType::NATIVE_INT));
+
+    H5::Group opHitGroup = m_h5File.openGroup("ophit_table");
+    // This gives us the number of hits per event:
+    // - Even indices give the event number, and odd, the number of hits
+    const std::vector<int> opticalHitSeqCnt(this->ReadDataset<int>(opHitGroup, "event_id.seq_cnt", H5::PredType::NATIVE_INT));
 
     H5::Group edepGroup = m_h5File.openGroup("edep_table");
     // This gives us the number of hits per event:
     // - Even indices give the event number, and odd, the number of hits
-    const std::vector<int> edepSeqCnt(this->ReadDataset<int>(hitGroup, "event_id.seq_cnt", H5::PredType::NATIVE_INT));
+    const std::vector<int> edepSeqCnt(this->ReadDataset<int>(edepGroup, "event_id.seq_cnt", H5::PredType::NATIVE_INT));
 
     H5::Group mcParticleGroup = m_h5File.openGroup("particle_table");
     // This gives us the number of mc particles per event:
     // - Even indices give the event number, and odd, the number of mc particles
     const std::vector<int> mcParticleSeqCnt(this->ReadDataset<int>(mcParticleGroup, "event_id.seq_cnt", H5::PredType::NATIVE_INT));
 
-    this->BuildTableLookupMaps(nEvents, hitSeqCnt, edepSeqCnt, mcParticleSeqCnt);
+    this->BuildTableLookupMaps(nEvents, wireHitSeqCnt, opticalHitSeqCnt, edepSeqCnt, mcParticleSeqCnt);
 
     std::vector<InputEvent> allEvents;
     //  unsigned int hitOffset{0};
@@ -79,26 +87,45 @@ std::vector<InputEvent> MicroBooNEHDF5Reader::ReadAllEvents()
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-void MicroBooNEHDF5Reader::BuildTableLookupMaps(const unsigned int nEvents, const std::vector<int> &hitTableIndex,
-    const std::vector<int> &edepTableIndex, const std::vector<int> &mcParticleTableIndex)
+void MicroBooNEHDF5Reader::BuildTableLookupMaps(const unsigned int nEvents, const std::vector<int> &wireHitTableIndex,
+    const std::vector<int> &opticalHitTableIndex, const std::vector<int> &edepTableIndex, const std::vector<int> &mcParticleTableIndex)
 {
-    // Build separate vectors in case some events have no hits
-    std::vector<int> hitTableEvents, hitTableRows;
-    for (unsigned int index = 0; index < hitTableIndex.size(); ++index)
+    // Build separate vectors in case some events have no wire hits
+    std::vector<int> wireHitTableEvents, wireHitTableRows;
+    for (unsigned int index = 0; index < wireHitTableIndex.size(); ++index)
     {
-        const int value{hitTableIndex.at(index)};
+        const int value{wireHitTableIndex.at(index)};
         if (index % 2 == 0)
-            hitTableEvents.emplace_back(value);
+            wireHitTableEvents.emplace_back(value);
         else
-            hitTableRows.emplace_back(value);
+            wireHitTableRows.emplace_back(value);
     }
 
     unsigned int hitOffset{0};
-    for (unsigned int index = 0; index < hitTableEvents.size(); ++index)
+    for (unsigned int index = 0; index < wireHitTableEvents.size(); ++index)
     {
-        const unsigned int nHits(hitTableRows.at(index));
-        m_hitTableLookupMap[hitTableEvents.at(index)] = std::make_pair(hitOffset, nHits);
+        const unsigned int nHits(wireHitTableRows.at(index));
+        m_wireHitTableLookupMap[wireHitTableEvents.at(index)] = std::make_pair(hitOffset, nHits);
         hitOffset += nHits;
+    }
+
+    // Build separate vectors in case some events have no optical hits
+    std::vector<int> opticalHitTableEvents, opticalHitTableRows;
+    for (unsigned int index = 0; index < opticalHitTableIndex.size(); ++index)
+    {
+        const int value{opticalHitTableIndex.at(index)};
+        if (index % 2 == 0)
+            opticalHitTableEvents.emplace_back(value);
+        else
+            opticalHitTableRows.emplace_back(value);
+    }
+
+    unsigned int opticalHitOffset{0};
+    for (unsigned int index = 0; index < opticalHitTableEvents.size(); ++index)
+    {
+        const unsigned int nHits(opticalHitTableRows.at(index));
+        m_opticalHitTableLookupMap[opticalHitTableEvents.at(index)] = std::make_pair(opticalHitOffset, nHits);
+        opticalHitOffset += nHits;
     }
 
     // Build separate vectors in case some events have no edeps
@@ -146,14 +173,17 @@ InputEvent MicroBooNEHDF5Reader::ReadEvent(const unsigned int eventNumber)
 {
     InputEvent event;
 
-    if (!m_hitTableLookupMap.count(eventNumber))
+    if (!m_wireHitTableLookupMap.count(eventNumber))
     {
         std::cout << "MicroBooNEHDF5Reader: event has no hits, moving on" << std::endl;
         return event;
     }
 
-    std::vector<InputWireHit> hits(this->ReadHits(eventNumber));
-    event.AddHits(hits);
+    std::vector<InputWireHit> wireHits(this->ReadWireHits(eventNumber));
+    event.AddWireHits(wireHits);
+
+    std::vector<InputOpticalHit> opticalHits(this->ReadOpticalHits(eventNumber, wireHits.size()));
+    event.AddOpticalHits(opticalHits);
 
     InputMCParticle neutrino(this->ReadNeutrino(eventNumber, event));
     event.AddMCParticle(neutrino);
@@ -169,12 +199,12 @@ InputEvent MicroBooNEHDF5Reader::ReadEvent(const unsigned int eventNumber)
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-std::vector<InputWireHit> MicroBooNEHDF5Reader::ReadHits(const unsigned int eventNumber)
+std::vector<InputWireHit> MicroBooNEHDF5Reader::ReadWireHits(const unsigned int eventNumber)
 {
     // Read the required hit information
     H5::Group hitGroup = m_h5File.openGroup("hit_table");
-    const unsigned int hitOffset(m_hitTableLookupMap.at(eventNumber).first);
-    const unsigned int nHits(m_hitTableLookupMap.at(eventNumber).second);
+    const unsigned int hitOffset(m_wireHitTableLookupMap.at(eventNumber).first);
+    const unsigned int nHits(m_wireHitTableLookupMap.at(eventNumber).second);
     const std::vector<int> ids(this->ReadDatasetSlab<int>(hitGroup, "hit_id", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
     const std::vector<int> views(this->ReadDatasetSlab<int>(hitGroup, "local_plane", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
     const std::vector<int> wires(this->ReadDatasetSlab<int>(hitGroup, "local_wire", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
@@ -208,6 +238,31 @@ std::vector<InputWireHit> MicroBooNEHDF5Reader::ReadHits(const unsigned int even
                 hit.AddMCParticleContribution(hitG4IdMap.at(h).at(i), hitEnergyFractionMap.at(h).at(i));
 
         hits.emplace_back(hit);
+    }
+
+    return hits;
+}
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
+std::vector<InputOpticalHit> MicroBooNEHDF5Reader::ReadOpticalHits(const unsigned int eventNumber, const unsigned int nWireHits)
+{
+    // Read the required hit information
+    H5::Group opHitGroup = m_h5File.openGroup("ophit_table");
+    const unsigned int hitOffset(m_wireHitTableLookupMap.at(eventNumber).first);
+    const unsigned int nHits(m_wireHitTableLookupMap.at(eventNumber).second);
+    const std::vector<int> ids(this->ReadDatasetSlab<int>(opHitGroup, "hit_id", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
+    const std::vector<int> peakTimes(this->ReadDatasetSlab<int>(opHitGroup, "peaktime", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
+    const std::vector<int> widths(this->ReadDatasetSlab<int>(opHitGroup, "width", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
+    const std::vector<int> wires(this->ReadDatasetSlab<int>(opHitGroup, "wire_pos", H5::PredType::NATIVE_INT, hitOffset, nHits, 3));
+    const std::vector<float> charges(this->ReadDatasetSlab<float>(opHitGroup, "pe", H5::PredType::NATIVE_FLOAT, hitOffset, nHits, 1));
+
+    std::vector<InputOpticalHit> hits;
+
+    for (unsigned int h = 0; h < nHits; ++h)
+    {
+        CartesianVector pos(MicroBooNEHelper::GetOpticalHitXYZ(m_pPandora, wires.at((3 * h)), wires.at((3 * h) + 1), wires.at((3 * h) + 2)));
+        hits.emplace_back(InputOpticalHit(ids.at(h) + nWireHits, pos, peakTimes.at(h), widths.at(h), charges.at(h)));
     }
 
     return hits;

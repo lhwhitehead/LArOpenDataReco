@@ -12,6 +12,8 @@
 #include <map>
 #include <vector>
 
+#include "Pandora/Pandora.h"
+
 #include "InputEvent.h"
 
 namespace lar_open_data_reco
@@ -31,8 +33,9 @@ public:
      *  @param  fileName the name of the HDF5 file to open
      *  @param  nEventsToProcess the number of events to process
      *  @param  nEventsToSkip the number of events at the start of the file to skip
+     *  @param  pPandora pointer to the pandora instance
      */
-    MicroBooNEHDF5Reader(const std::string fileName, const int nEventsToProcess, const unsigned int nEventsToSkip);
+    MicroBooNEHDF5Reader(const std::string fileName, const int nEventsToProcess, const unsigned int nEventsToSkip, const pandora::Pandora *pPandora);
 
     /**
      *  @brief  Read the requested events
@@ -45,8 +48,8 @@ private:
     /**
      *  @brief  Fill the lookup maps to simplier table reading
      */
-    void BuildTableLookupMaps(const unsigned int nEvents, const std::vector<int> &hitTableIndex, const std::vector<int> &edepTableIndex,
-        const std::vector<int> &mcParticleTableIndex);
+    void BuildTableLookupMaps(const unsigned int nEvents, const std::vector<int> &wireHitTableIndex,
+        const std::vector<int> &opticalHitTableIndex, const std::vector<int> &edepTableIndex, const std::vector<int> &mcParticleTableIndex);
 
     /**
      *  @brief  Read a single event
@@ -64,11 +67,19 @@ private:
     InputMCParticle ReadNeutrino(const unsigned int eventNumber, InputEvent &event);
 
     /**
-     *  @brief  Read the hits
+     *  @brief  Read the wire hits
      *
      *  @param  eventNumber the event number
      */
-    std::vector<InputWireHit> ReadHits(const unsigned int eventNumber);
+    std::vector<InputWireHit> ReadWireHits(const unsigned int eventNumber);
+
+    /**
+     *  @brief  Read the optical hits
+     *
+     *  @param  eventNumber the event number
+     *  @param  nWireHits number of wire hits to offset the hit ids
+     */
+    std::vector<InputOpticalHit> ReadOpticalHits(const unsigned int eventNumber, const unsigned int nWireHits);
 
     /**
      *  @brief  Read the mc particles
@@ -108,9 +119,11 @@ private:
     H5::H5File m_h5File;                       ///< The HDF5 to read
     unsigned int m_nEventsToProcess;           ///< Number of events to process
     unsigned int m_nEventsToSkip;              ///< Number of hits to skip at the start of the file
-    TableLookupMap m_hitTableLookupMap;        ///< Start row and number of rows to look up in hit table
+    TableLookupMap m_wireHitTableLookupMap;    ///< Start row and number of rows to look up in hit table
+    TableLookupMap m_opticalHitTableLookupMap; ///< Start row and number of rows to look up in hit table
     TableLookupMap m_edepTableLookupMap;       ///< Start row and number of rows to look up in edep table
     TableLookupMap m_mcParticleTableLookupMap; ///< Start row and number of rows to look up in mc particle table
+    const pandora::Pandora *m_pPandora;        ///< Pointer to pandora instance
 };
 
 } // namespace lar_open_data_reco

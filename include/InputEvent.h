@@ -8,8 +8,9 @@
 #ifndef INPUT_EVENT_H
 #define INPUT_EVENT_H 1
 
-#include "InputWireHit.h"
 #include "InputMCParticle.h"
+#include "InputOpticalHit.h"
+#include "InputWireHit.h"
 
 namespace lar_open_data_reco
 {
@@ -56,25 +57,46 @@ public:
     unsigned int GetEventNumber() const;
 
     /**
-     *  @brief  Add a hit to the event
+     *  @brief  Add a wire hit to the event
      *
-     *  @param  hit the hit to add
+     *  @param  hit the wire hit to add
      */
-    void AddHit(InputWireHit hit);
+    void AddWireHit(InputWireHit hit);
 
     /**
-     *  @brief  Add a hit to the event
+     *  @brief  Add a vector of wire hits to the event
      *
-     *  @param  hits the hits to add
+     *  @param  hits the wire hits to add
      */
-    void AddHits(const std::vector<InputWireHit> &hits);
+    void AddWireHits(const std::vector<InputWireHit> &hits);
 
     /**
-     *  @brief  Get the hits from the event
+     *  @brief  Get the wire hits from the event
      *
-     *  @return the vector of hits 
+     *  @return the vector of wire hits 
      */
-    std::vector<InputWireHit> GetHits() const;
+    std::vector<InputWireHit> GetWireHits() const;
+
+    /**
+     *  @brief  Add an optical hit to the event
+     *
+     *  @param  hit the optical hit to add
+     */
+    void AddOpticalHit(InputOpticalHit hit);
+
+    /**
+     *  @brief  Add a vector of optical hits to the event
+     *
+     *  @param  hits the optical hits to add
+     */
+    void AddOpticalHits(const std::vector<InputOpticalHit> &hits);
+
+    /**
+     *  @brief  Get the optical hits from the event
+     *
+     *  @return the vector of optical hits 
+     */
+    std::vector<InputOpticalHit> GetOpticalHits() const;
 
     /**
      *  @brief  Add an mc particle to the event
@@ -115,7 +137,8 @@ private:
     unsigned int m_run;                         ///< The run number
     unsigned int m_subrun;                      ///< The subrun number
     unsigned int m_event;                       ///< The event number
-    std::vector<InputWireHit> m_hits;             ///< The hits in the event
+    std::vector<InputWireHit> m_wireHits;       ///< The wire hits in the event
+    std::vector<InputOpticalHit> m_opticalHits; ///< The optical hits in the event
     std::vector<InputMCParticle> m_mcParticles; ///< The mc particles in the event
     bool m_isCC;                                ///< Is this a charged-current event?
 };
@@ -153,23 +176,44 @@ inline unsigned int InputEvent::GetEventNumber() const
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline void InputEvent::AddHit(const InputWireHit hit)
+inline void InputEvent::AddWireHit(const InputWireHit hit)
 {
-    m_hits.emplace_back(hit);
+    m_wireHits.emplace_back(hit);
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline void InputEvent::AddHits(const std::vector<InputWireHit> &hits)
+inline void InputEvent::AddWireHits(const std::vector<InputWireHit> &hits)
 {
-    m_hits.insert(m_hits.end(), hits.begin(), hits.end());
+    m_wireHits.insert(m_wireHits.end(), hits.begin(), hits.end());
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline std::vector<InputWireHit> InputEvent::GetHits() const
+inline std::vector<InputWireHit> InputEvent::GetWireHits() const
 {
-    return m_hits;
+    return m_wireHits;
+}
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
+inline void InputEvent::AddOpticalHit(const InputOpticalHit hit)
+{
+    m_opticalHits.emplace_back(hit);
+}
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
+inline void InputEvent::AddOpticalHits(const std::vector<InputOpticalHit> &hits)
+{
+    m_opticalHits.insert(m_opticalHits.end(), hits.begin(), hits.end());
+}
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
+inline std::vector<InputOpticalHit> InputEvent::GetOpticalHits() const
+{
+    return m_opticalHits;
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------

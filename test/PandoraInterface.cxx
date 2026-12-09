@@ -64,7 +64,7 @@ int main(int argc, char *argv[])
         if (!pPrimaryPandora)
             throw StatusCodeException(STATUS_CODE_FAILURE);
 
-        MicroBooNEHDF5Reader reader(parameters.m_eventFileName, parameters.m_nEventsToProcess, parameters.m_nEventsToSkip);
+        MicroBooNEHDF5Reader reader(parameters.m_eventFileName, parameters.m_nEventsToProcess, parameters.m_nEventsToSkip, pPrimaryPandora);
         const std::vector<InputEvent> events = reader.ReadAllEvents();
 
         ProcessEvents(parameters, pPrimaryPandora, events);
@@ -132,9 +132,10 @@ void ProcessEvents(const Parameters &parameters, const Pandora *const pPrimaryPa
         std::cout << "Processing event " << e << std::endl;
         PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=,
             PandoraApi::SetEventInformation(*pPrimaryPandora, events[e].GetRunNumber(), events[e].GetSubrunNumber(), events[e].GetEventNumber()));
-        LArHitFactory hitFactory;
-        const std::vector<InputWireHit> hits = events[e].GetHits();
 
+        // Create wire hits
+        LArHitFactory hitFactory;
+        const std::vector<InputWireHit> hits(events[e].GetWireHits());
         for (unsigned int h = 0; h < hits.size(); ++h)
         {
             const InputWireHit &hit = hits.at(h);
@@ -146,6 +147,15 @@ void ProcessEvents(const Parameters &parameters, const Pandora *const pPrimaryPa
             for (auto const &pair : mcContributionMap)
                 PandoraApi::SetCaloHitToMCParticleRelationship(
                     *pPrimaryPandora, (void *)((intptr_t)hit.GetId()), (void *)((intptr_t)pair.first), pair.second);
+        }
+
+        // Create optical hits
+        const std::vector<InputOpticalHit> opticalHits(events[e].GetOpticalHits());
+        for (unsigned int h = 0; h < opticalHits.size(); ++h)
+        {
+            const InputOpticalHit &hit = opticalHits.at(h);
+            lar_content::LArHitParameters hitParams = hit.ConvertToPandoraLArHitParameters();
+            PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::CaloHit::Create(*pPrimaryPandora, hitParams, hitFactory));
         }
 
         // Create MC particles

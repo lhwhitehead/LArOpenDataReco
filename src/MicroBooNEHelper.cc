@@ -9,7 +9,10 @@
 // All hard coded magic numbers here come from the open data github:
 // https://github.com/uboone/OpenSamples/blob/v02/microboone_utils.py
 
+#include "Managers/PluginManager.h"
+#include "Pandora/Pandora.h"
 #include "Pandora/PandoraEnumeratedTypes.h"
+#include "Plugins/LArTransformationPlugin.h"
 
 #include "MicroBooNEHelper.h"
 
@@ -32,6 +35,27 @@ float MicroBooNEHelper::GetXFromTime(const unsigned int tdc)
     constexpr float time2cm{0.0548965f}; //accounts for sampling and drift velocity
     constexpr float trigOffset{800.f};
     return (static_cast<float>(tdc) - trigOffset) * time2cm;
+}
+
+//-----------------------------------------------------------------------------------------------------------------------------------------
+
+CartesianVector MicroBooNEHelper::GetOpticalHitXYZ(const Pandora *pPandora, const unsigned int uWire, const unsigned int vWire, const unsigned int wWire)
+{
+    constexpr float x{12.5f};
+    constexpr float wireSigma{1.f};
+    double y{0.f};
+    double z{0.f};
+    double chi2{0.f};
+
+    // This is very convoluted but how things need to work
+    const CartesianVector tempPos(GetYZFromWire(wWire, TPC_VIEW_W));
+    const float uPos(pPandora->GetPlugins()->GetLArTransformationPlugin()->YZtoU(tempPos.GetY(), tempPos.GetZ()));
+    const float vPos(pPandora->GetPlugins()->GetLArTransformationPlugin()->YZtoV(tempPos.GetY(), tempPos.GetZ()));
+    const float wPos(pPandora->GetPlugins()->GetLArTransformationPlugin()->YZtoW(tempPos.GetY(), tempPos.GetZ()));
+
+    pPandora->GetPlugins()->GetLArTransformationPlugin()->GetMinChiSquaredYZ(uPos, vPos, wPos, wireSigma, wireSigma, wireSigma, y, z, chi2);
+
+    return CartesianVector(x, y, z);
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------

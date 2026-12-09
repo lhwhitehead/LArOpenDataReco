@@ -19,7 +19,7 @@ namespace lar_open_data_reco
 {
 
 /**
- *  @brief  Class to store the 2D hits read from the HDF5 files
+ *  @brief  Class to store the wire hits read from the HDF5 files
  */
 class InputWireHit
 {

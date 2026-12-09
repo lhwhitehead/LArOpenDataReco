@@ -10,6 +10,7 @@
 #define MICROBOONE_HELPER_H
 
 #include "Objects/CartesianVector.h"
+#include "Pandora/Pandora.h"
 #include "Pandora/PandoraEnumeratedTypes.h"
 
 namespace lar_open_data_reco
@@ -37,6 +38,19 @@ public:
      *  @return the x coordinate
      */
     static float GetXFromTime(const unsigned int tdc);
+
+    /**
+     *  @brief  Get the (x, y, z) position of an optical hit
+     *
+     *  @param pPandora a pointer to the pandora instance
+     *  @param uWire the position of the photon detector in the u view
+     *  @param vWire the position of the photon detector in the v view
+     *  @param wWire the position of the photon detector in the w view
+     *
+     *  @return the (x, y, z) position of the optical hit
+     */
+    static pandora::CartesianVector GetOpticalHitXYZ(
+        const pandora::Pandora *pPandora, const unsigned int uWire, const unsigned int vWire, const unsigned int wWire);
 
 private:
     /**
