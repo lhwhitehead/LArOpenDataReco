@@ -47,7 +47,6 @@ InputMCParticle::InputMCParticle(const unsigned int id, const unsigned int paren
     }
     catch (StatusCodeException)
     {
-        std::cerr << "InputMCParticle: particle of type " << pdg << " not found in pandora::PdgTable. Setting mass and energy to zero" << std::endl;
     }
 }
 

@@ -60,7 +60,6 @@ std::vector<InputEvent> MicroBooNEHDF5Reader::ReadAllEvents()
     this->BuildTableLookupMaps(nEvents, wireHitSeqCnt, opticalHitSeqCnt, edepSeqCnt, mcParticleSeqCnt);
 
     std::vector<InputEvent> allEvents;
-    //  unsigned int hitOffset{0};
 
     if (m_nEventsToProcess < 0)
     {
@@ -81,7 +80,6 @@ std::vector<InputEvent> MicroBooNEHDF5Reader::ReadAllEvents()
         event.SetEventHeader(eventIds.at((3 * e)), eventIds.at((3 * e) + 1), eventIds.at((3 * e) + 2));
         allEvents.emplace_back(event);
     }
-    std::cout << "Read " << allEvents.size() << " events" << std::endl;
     return allEvents;
 }
 
@@ -178,7 +176,7 @@ InputEvent MicroBooNEHDF5Reader::ReadEvent(const unsigned int eventNumber)
         std::cout << "MicroBooNEHDF5Reader: event has no hits, moving on" << std::endl;
         return event;
     }
-
+    
     std::vector<InputWireHit> wireHits(this->ReadWireHits(eventNumber));
     event.AddWireHits(wireHits);
 
@@ -193,7 +191,6 @@ InputEvent MicroBooNEHDF5Reader::ReadEvent(const unsigned int eventNumber)
         std::vector<InputMCParticle> mcParticles(this->ReadMCParticles(eventNumber));
         event.AddMCParticles(mcParticles);
     }
-
     return event;
 }
 
@@ -212,19 +209,20 @@ std::vector<InputWireHit> MicroBooNEHDF5Reader::ReadWireHits(const unsigned int 
     const std::vector<int> widths(this->ReadDatasetSlab<int>(hitGroup, "rms", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
     const std::vector<float> charges(this->ReadDatasetSlab<float>(hitGroup, "integral", H5::PredType::NATIVE_FLOAT, hitOffset, nHits, 1));
 
-    // Use the edep table to link MC particles to hits
+    // Use the edep table to link MC particles to hits - make sure we have edeps before attempting to load
     H5::Group edepGroup = m_h5File.openGroup("edep_table");
-    const unsigned int edepOffset(m_edepTableLookupMap.at(eventNumber).first);
-    const unsigned int nEdeps(m_edepTableLookupMap.at(eventNumber).second);
-    const std::vector<int> edep_hit_ids(this->ReadDatasetSlab<int>(edepGroup, "hit_id", H5::PredType::NATIVE_INT, edepOffset, nEdeps, 1));
-    const std::vector<int> edep_g4_ids(this->ReadDatasetSlab<int>(edepGroup, "g4_id", H5::PredType::NATIVE_INT, edepOffset, nEdeps, 1));
+    const unsigned int edepOffset(m_edepTableLookupMap.count(eventNumber) ? m_edepTableLookupMap.at(eventNumber).first : 0);
+    const unsigned int nEdeps(m_edepTableLookupMap.count(eventNumber) ? m_edepTableLookupMap.at(eventNumber).second : 0);
+    const std::vector<int> edepHitIds(this->ReadDatasetSlab<int>(edepGroup, "hit_id", H5::PredType::NATIVE_INT, edepOffset, nEdeps, 1));
+    const std::vector<int> edepG4Ids(this->ReadDatasetSlab<int>(edepGroup, "g4_id", H5::PredType::NATIVE_INT, edepOffset, nEdeps, 1));
     const std::vector<float> fractions(this->ReadDatasetSlab<float>(edepGroup, "energy_fraction", H5::PredType::NATIVE_FLOAT, edepOffset, nEdeps, 1));
+
     std::map<unsigned int, std::vector<float>> hitEnergyFractionMap;
     std::map<unsigned int, std::vector<unsigned int>> hitG4IdMap;
     for (unsigned int i = 0; i < nEdeps; ++i)
     {
-        hitEnergyFractionMap[edep_hit_ids.at(i)].emplace_back(fractions.at(i));
-        hitG4IdMap[edep_hit_ids.at(i)].emplace_back(edep_g4_ids.at(i));
+        hitEnergyFractionMap[edepHitIds.at(i)].emplace_back(fractions.at(i));
+        hitG4IdMap[edepHitIds.at(i)].emplace_back(edepG4Ids.at(i));
     }
 
     std::vector<InputWireHit> hits;
@@ -249,8 +247,8 @@ std::vector<InputOpticalHit> MicroBooNEHDF5Reader::ReadOpticalHits(const unsigne
 {
     // Read the required hit information
     H5::Group opHitGroup = m_h5File.openGroup("ophit_table");
-    const unsigned int hitOffset(m_wireHitTableLookupMap.at(eventNumber).first);
-    const unsigned int nHits(m_wireHitTableLookupMap.at(eventNumber).second);
+    const unsigned int hitOffset(m_opticalHitTableLookupMap.at(eventNumber).first);
+    const unsigned int nHits(m_opticalHitTableLookupMap.at(eventNumber).second);
     const std::vector<int> ids(this->ReadDatasetSlab<int>(opHitGroup, "hit_id", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
     const std::vector<int> peakTimes(this->ReadDatasetSlab<int>(opHitGroup, "peaktime", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
     const std::vector<int> widths(this->ReadDatasetSlab<int>(opHitGroup, "width", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
@@ -258,7 +256,6 @@ std::vector<InputOpticalHit> MicroBooNEHDF5Reader::ReadOpticalHits(const unsigne
     const std::vector<float> charges(this->ReadDatasetSlab<float>(opHitGroup, "pe", H5::PredType::NATIVE_FLOAT, hitOffset, nHits, 1));
 
     std::vector<InputOpticalHit> hits;
-
     for (unsigned int h = 0; h < nHits; ++h)
     {
         CartesianVector pos(MicroBooNEHelper::GetOpticalHitXYZ(m_pPandora, wires.at((3 * h)), wires.at((3 * h) + 1), wires.at((3 * h) + 2)));
@@ -276,15 +273,15 @@ InputMCParticle MicroBooNEHDF5Reader::ReadNeutrino(const unsigned int eventNumbe
     H5::Group eventGroup = m_h5File.openGroup("event_table");
 
     // Charged- vs neutral-current is stored in the event
-    const std::vector<int> is_cc(this->ReadDatasetSlab<int>(eventGroup, "is_cc", H5::PredType::NATIVE_INT, eventNumber, 1, 1));
-    event.SetIsCC(static_cast<bool>(is_cc.at(0)));
+    const std::vector<int> isCC(this->ReadDatasetSlab<int>(eventGroup, "is_cc", H5::PredType::NATIVE_INT, eventNumber, 1, 1));
+    event.SetIsCC(static_cast<bool>(isCC.at(0)));
 
     // Get the neutrino information to construct an InputMCParticle
-    const std::vector<int> nu_pdg(this->ReadDatasetSlab<int>(eventGroup, "nu_pdg", H5::PredType::NATIVE_INT, eventNumber, 1, 1));
-    const std::vector<float> nu_vtx(this->ReadDatasetSlab<float>(eventGroup, "nu_vtx_corr", H5::PredType::NATIVE_FLOAT, eventNumber, 1, 3));
-    const std::vector<float> nu_energy(this->ReadDatasetSlab<float>(eventGroup, "nu_energy", H5::PredType::NATIVE_FLOAT, eventNumber, 1, 1));
-    InputMCParticle mcNeutrino(0, 10000, nu_pdg.at(0), CartesianVector(-999.f, -999.f, -999.f),
-        CartesianVector(nu_vtx.at(0), nu_vtx.at(1), nu_vtx.at(2)), nu_energy.at(0));
+    const std::vector<int> nuPdg(this->ReadDatasetSlab<int>(eventGroup, "nu_pdg", H5::PredType::NATIVE_INT, eventNumber, 1, 1));
+    const std::vector<float> nuVtx(this->ReadDatasetSlab<float>(eventGroup, "nu_vtx_corr", H5::PredType::NATIVE_FLOAT, eventNumber, 1, 3));
+    const std::vector<float> nuEnergy(this->ReadDatasetSlab<float>(eventGroup, "nu_energy", H5::PredType::NATIVE_FLOAT, eventNumber, 1, 1));
+    InputMCParticle mcNeutrino(0, 10000, nuPdg.at(0), CartesianVector(-999.f, -999.f, -999.f),
+        CartesianVector(nuVtx.at(0), nuVtx.at(1), nuVtx.at(2)), nuEnergy.at(0));
     return mcNeutrino;
 }
 

@@ -117,7 +117,7 @@ private:
         const hsize_t startRow, const hsize_t numberOfRows, const hsize_t numberOfColumns);
 
     H5::H5File m_h5File;                       ///< The HDF5 to read
-    unsigned int m_nEventsToProcess;           ///< Number of events to process
+    int m_nEventsToProcess;                    ///< Number of events to process
     unsigned int m_nEventsToSkip;              ///< Number of hits to skip at the start of the file
     TableLookupMap m_wireHitTableLookupMap;    ///< Start row and number of rows to look up in hit table
     TableLookupMap m_opticalHitTableLookupMap; ///< Start row and number of rows to look up in hit table

@@ -67,6 +67,12 @@ int main(int argc, char *argv[])
         MicroBooNEHDF5Reader reader(parameters.m_eventFileName, parameters.m_nEventsToProcess, parameters.m_nEventsToSkip, pPrimaryPandora);
         const std::vector<InputEvent> events = reader.ReadAllEvents();
 
+        if (parameters.m_nEventsToProcess < 0)
+        {
+            parameters.m_nEventsToProcess = static_cast<int>(events.size());
+            std::cout << "Requested all events, updating nEventsToProcess = " << parameters.m_nEventsToProcess << std::endl;
+        }
+
         ProcessEvents(parameters, pPrimaryPandora, events);
     }
     catch (const StatusCodeException &statusCodeException)
@@ -171,6 +177,7 @@ void ProcessEvents(const Parameters &parameters, const Pandora *const pPrimaryPa
                 PandoraApi::SetMCParentDaughterRelationship(
                     *pPrimaryPandora, (void *)((intptr_t)mcParticle.GetParentId()), (void *)((intptr_t)mcParticle.GetId())));
         }
+
         PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::ProcessEvent(*pPrimaryPandora));
         PANDORA_THROW_RESULT_IF(STATUS_CODE_SUCCESS, !=, PandoraApi::Reset(*pPrimaryPandora));
     }
@@ -180,7 +187,7 @@ void ProcessEvents(const Parameters &parameters, const Pandora *const pPrimaryPa
 
 bool ParseCommandLine(int argc, char *argv[], Parameters &parameters)
 {
-    if (1 == argc)
+    if (argc < 5)
         return PrintOptions();
 
     int c(0);
