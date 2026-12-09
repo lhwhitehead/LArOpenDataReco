@@ -38,9 +38,9 @@ lar_content::LArHitParameters InputOpticalHit::ConvertToPandoraLArHitParameters(
     hitParameters.m_positionVector = m_pos;
     hitParameters.m_expectedDirection = pandora::CartesianVector(0., 0., 1.);
     hitParameters.m_cellNormalVector = pandora::CartesianVector(0., 0., 1.);
-    hitParameters.m_cellSize0 = 0.3; // 3mm wire spacing
-    hitParameters.m_cellSize1 = m_width;
-    hitParameters.m_cellThickness = 0.3;
+    hitParameters.m_cellSize0 = 20.; // PMT size?
+    hitParameters.m_cellSize1 = 20.;
+    hitParameters.m_cellThickness = 20.;
     hitParameters.m_cellGeometry = pandora::RECTANGULAR;
     hitParameters.m_time = m_peakTime;
     hitParameters.m_startTime = m_peakTime;
