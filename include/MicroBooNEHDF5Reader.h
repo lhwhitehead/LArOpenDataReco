@@ -56,7 +56,7 @@ private:
      *
      *  @param  eventNumber the event number
      */
-    InputEvent ReadEvent(const unsigned int eventNumber);
+    InputEvent ReadEvent(const unsigned int eventNumber) const;
 
     /**
      *  @brief  Get the neutrino from the event table
@@ -64,14 +64,14 @@ private:
      *  @param  eventNumber the event number
      *  @param  event the event
      */
-    InputMCParticle ReadNeutrino(const unsigned int eventNumber, InputEvent &event);
+    InputMCParticle ReadNeutrino(const unsigned int eventNumber, InputEvent &event) const;
 
     /**
      *  @brief  Read the wire hits
      *
      *  @param  eventNumber the event number
      */
-    std::vector<InputWireHit> ReadWireHits(const unsigned int eventNumber);
+    std::vector<InputWireHit> ReadWireHits(const unsigned int eventNumber) const;
 
     /**
      *  @brief  Read the optical hits
@@ -79,14 +79,14 @@ private:
      *  @param  eventNumber the event number
      *  @param  nWireHits number of wire hits to offset the hit ids
      */
-    std::vector<InputOpticalHit> ReadOpticalHits(const unsigned int eventNumber, const unsigned int nWireHits);
+    std::vector<InputOpticalHit> ReadOpticalHits(const unsigned int eventNumber, const unsigned int nWireHits) const;
 
     /**
      *  @brief  Read the mc particles
      *
      *  @param  eventNumber the event number
      */
-    std::vector<InputMCParticle> ReadMCParticles(const unsigned int eventNumber);
+    std::vector<InputMCParticle> ReadMCParticles(const unsigned int eventNumber) const;
 
     /**
      *  @brief  Read the data from the HDF5 file
@@ -98,7 +98,7 @@ private:
      *  @return the vector of type T
      */
     template <typename T>
-    std::vector<T> ReadDataset(const H5::Group &group, const std::string &datasetName, const H5::PredType &dataType);
+    std::vector<T> ReadDataset(const H5::Group &group, const std::string &datasetName, const H5::PredType &dataType) const;
 
     /**
      *  @brief  Read a block of data from the HDF5 file
@@ -114,7 +114,7 @@ private:
      */
     template <typename T>
     std::vector<T> ReadDatasetSlab(const H5::Group &group, const std::string &datasetName, const H5::PredType &dataType,
-        const hsize_t startRow, const hsize_t numberOfRows, const hsize_t numberOfColumns);
+        const hsize_t startRow, const hsize_t numberOfRows, const hsize_t numberOfColumns) const;
 
     H5::H5File m_h5File;                       ///< The HDF5 to read
     int m_nEventsToProcess;                    ///< Number of events to process

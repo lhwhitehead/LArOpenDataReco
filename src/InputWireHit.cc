@@ -35,8 +35,8 @@ lar_content::LArHitParameters InputWireHit::ConvertToPandoraLArHitParameters(con
     // https://github.com/LArSoft/larpandora/blob/develop/larpandora/LArPandoraInterface/LArPandoraInput.cxx
     lar_content::LArHitParameters hitParameters;
 
-    hitParameters.m_expectedDirection = pandora::CartesianVector(0., 0., 1.);
-    hitParameters.m_cellNormalVector = pandora::CartesianVector(0., 0., 1.);
+    hitParameters.m_expectedDirection = pandora::CartesianVector(0.f, 0.f, 1.f);
+    hitParameters.m_cellNormalVector = pandora::CartesianVector(0.f, 0.f, 1.f);
     hitParameters.m_cellSize0 = 0.3; // 3mm wire spacing
     hitParameters.m_cellSize1 = m_width;
     hitParameters.m_cellThickness = 0.3;
@@ -58,13 +58,10 @@ lar_content::LArHitParameters InputWireHit::ConvertToPandoraLArHitParameters(con
     hitParameters.m_channelId = m_wire;
 
     const float x{MicroBooNEHelper::GetXFromTime(m_tdc)};
-    //    if (m_id < 10) std::cout << m_tdc << ", " << x << std::endl;
 
     // For position we convert wire to (y, z) and then project back
     const pandora::CartesianVector pos(MicroBooNEHelper::GetYZFromWire(m_wire, m_view));
-    //    std::cout << "Hit in view " << m_view << " with wire = " << m_wire << " has YZ = " << pos << std::endl;
 
-    //    std::cout << "Getting view dependent 2D position... ";
     hitParameters.m_hitType = m_view;
     if (m_view == pandora::TPC_VIEW_W)
     {
@@ -81,8 +78,7 @@ lar_content::LArHitParameters InputWireHit::ConvertToPandoraLArHitParameters(con
         const double vpos_cm(pPandora->GetPlugins()->GetLArTransformationPlugin()->YZtoV(pos.GetY(), pos.GetZ()));
         hitParameters.m_positionVector = pandora::CartesianVector(x, 0., vpos_cm);
     }
-    //    std::cout << " done" << std::endl;
-    //    std::cerr << "Got hit parameters for hit " << m_id << std::endl;
+
     return hitParameters;
 }
 

@@ -61,7 +61,7 @@ public:
      *
      *  @param  hit the wire hit to add
      */
-    void AddWireHit(InputWireHit hit);
+    void AddWireHit(const InputWireHit &hit);
 
     /**
      *  @brief  Add a vector of wire hits to the event
@@ -82,7 +82,7 @@ public:
      *
      *  @param  hit the optical hit to add
      */
-    void AddOpticalHit(InputOpticalHit hit);
+    void AddOpticalHit(const InputOpticalHit &hit);
 
     /**
      *  @brief  Add a vector of optical hits to the event
@@ -103,7 +103,7 @@ public:
      *
      *  @param  mcParticle the mc particle to add
      */
-    void AddMCParticle(const InputMCParticle mcParticle);
+    void AddMCParticle(const InputMCParticle &mcParticle);
 
     /**
      *  @brief  Add mc particles to the event
@@ -176,7 +176,7 @@ inline unsigned int InputEvent::GetEventNumber() const
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline void InputEvent::AddWireHit(const InputWireHit hit)
+inline void InputEvent::AddWireHit(const InputWireHit &hit)
 {
     m_wireHits.emplace_back(hit);
 }
@@ -197,7 +197,7 @@ inline std::vector<InputWireHit> InputEvent::GetWireHits() const
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline void InputEvent::AddOpticalHit(const InputOpticalHit hit)
+inline void InputEvent::AddOpticalHit(const InputOpticalHit &hit)
 {
     m_opticalHits.emplace_back(hit);
 }
@@ -218,7 +218,7 @@ inline std::vector<InputOpticalHit> InputEvent::GetOpticalHits() const
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline void InputEvent::AddMCParticle(const InputMCParticle mcParticle)
+inline void InputEvent::AddMCParticle(const InputMCParticle &mcParticle)
 {
     m_mcParticles.emplace_back(mcParticle);
 }

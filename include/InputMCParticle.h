@@ -93,13 +93,13 @@ public:
     lar_content::LArMCParticleParameters ConvertToPandoraLArMCParticleParameters(const pandora::Pandora *pPandora) const;
 
 private:
-    unsigned int m_id;
-    unsigned int m_parentId;
-    int m_pdg;
-    pandora::CartesianVector m_vertexPos;
-    pandora::CartesianVector m_endPos;
-    float m_momentum;
-    float m_energy;
+    unsigned int m_id;                      ///< G4 id
+    unsigned int m_parentId;                ///< Parent particle G4 id
+    int m_pdg;                              ///< PDG code
+    pandora::CartesianVector m_vertexPos;   ///< Vertex position vector
+    pandora::CartesianVector m_endPos;      ///< End position vector
+    float m_momentum;                       ///< Particle momentum
+    float m_energy;                         ///< Particle energy
 };
 
 //-----------------------------------------------------------------------------------------------------------------------------------------

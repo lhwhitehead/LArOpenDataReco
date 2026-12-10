@@ -167,7 +167,7 @@ void MicroBooNEHDF5Reader::BuildTableLookupMaps(const unsigned int nEvents, cons
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-InputEvent MicroBooNEHDF5Reader::ReadEvent(const unsigned int eventNumber)
+InputEvent MicroBooNEHDF5Reader::ReadEvent(const unsigned int eventNumber) const
 {
     InputEvent event;
 
@@ -196,7 +196,7 @@ InputEvent MicroBooNEHDF5Reader::ReadEvent(const unsigned int eventNumber)
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-std::vector<InputWireHit> MicroBooNEHDF5Reader::ReadWireHits(const unsigned int eventNumber)
+std::vector<InputWireHit> MicroBooNEHDF5Reader::ReadWireHits(const unsigned int eventNumber) const
 {
     // Read the required hit information
     H5::Group hitGroup = m_h5File.openGroup("hit_table");
@@ -243,7 +243,7 @@ std::vector<InputWireHit> MicroBooNEHDF5Reader::ReadWireHits(const unsigned int 
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-std::vector<InputOpticalHit> MicroBooNEHDF5Reader::ReadOpticalHits(const unsigned int eventNumber, const unsigned int nWireHits)
+std::vector<InputOpticalHit> MicroBooNEHDF5Reader::ReadOpticalHits(const unsigned int eventNumber, const unsigned int nWireHits) const
 {
     // Read the required hit information
     H5::Group opHitGroup = m_h5File.openGroup("ophit_table");
@@ -267,7 +267,7 @@ std::vector<InputOpticalHit> MicroBooNEHDF5Reader::ReadOpticalHits(const unsigne
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-InputMCParticle MicroBooNEHDF5Reader::ReadNeutrino(const unsigned int eventNumber, InputEvent &event)
+InputMCParticle MicroBooNEHDF5Reader::ReadNeutrino(const unsigned int eventNumber, InputEvent &event) const
 {
     // The neutrino truth information is stored in the event table
     H5::Group eventGroup = m_h5File.openGroup("event_table");
@@ -287,7 +287,7 @@ InputMCParticle MicroBooNEHDF5Reader::ReadNeutrino(const unsigned int eventNumbe
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-std::vector<InputMCParticle> MicroBooNEHDF5Reader::ReadMCParticles(const unsigned int eventNumber)
+std::vector<InputMCParticle> MicroBooNEHDF5Reader::ReadMCParticles(const unsigned int eventNumber) const
 {
     const unsigned int mcParticleOffset(m_mcParticleTableLookupMap.at(eventNumber).first);
     const unsigned int nMCParticles(m_mcParticleTableLookupMap.at(eventNumber).second);
@@ -319,7 +319,7 @@ std::vector<InputMCParticle> MicroBooNEHDF5Reader::ReadMCParticles(const unsigne
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
 template <typename T>
-std::vector<T> MicroBooNEHDF5Reader::ReadDataset(const H5::Group &group, const std::string &datasetName, const H5::PredType &dataType)
+std::vector<T> MicroBooNEHDF5Reader::ReadDataset(const H5::Group &group, const std::string &datasetName, const H5::PredType &dataType) const
 {
     H5::DataSet dataset = group.openDataSet(datasetName);
     H5::DataSpace dataspace = dataset.getSpace();
@@ -342,7 +342,7 @@ std::vector<T> MicroBooNEHDF5Reader::ReadDataset(const H5::Group &group, const s
 
 template <typename T>
 std::vector<T> MicroBooNEHDF5Reader::ReadDatasetSlab(const H5::Group &group, const std::string &datasetName, const H5::PredType &dataType,
-    const hsize_t startRow, const hsize_t numberOfRows, const hsize_t numberOfColumns)
+    const hsize_t startRow, const hsize_t numberOfRows, const hsize_t numberOfColumns) const
 {
     H5::DataSet dataset = group.openDataSet(datasetName);
     H5::DataSpace fileSpace = dataset.getSpace();
