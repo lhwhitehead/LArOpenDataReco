@@ -60,7 +60,7 @@ LArMCParticleParameters InputMCParticle::ConvertToPandoraLArMCParticleParameters
     mcParams.m_visibleEnergy = m_energy;
     mcParams.m_vertex = m_vertexPos;
     mcParams.m_endpoint = m_endPos;
-    mcParams.m_momentum = (m_endPos - m_vertexPos) * m_momentum;
+    mcParams.m_momentum = (m_endPos - m_vertexPos).GetUnitVector() * m_momentum;
     mcParams.m_endDirection = CartesianVector(0.f, 0.f, 0.f);
     mcParams.m_particleId = m_pdg;
     mcParams.m_mcParticleType = MC_3D;
