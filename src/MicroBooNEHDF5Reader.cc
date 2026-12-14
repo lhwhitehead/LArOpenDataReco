@@ -176,7 +176,7 @@ InputEvent MicroBooNEHDF5Reader::ReadEvent(const unsigned int eventNumber) const
         std::cout << "MicroBooNEHDF5Reader: event has no hits, moving on" << std::endl;
         return event;
     }
-    
+
     std::vector<InputWireHit> wireHits(this->ReadWireHits(eventNumber));
     event.AddWireHits(wireHits);
 
@@ -205,8 +205,8 @@ std::vector<InputWireHit> MicroBooNEHDF5Reader::ReadWireHits(const unsigned int 
     const std::vector<int> ids(this->ReadDatasetSlab<int>(hitGroup, "hit_id", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
     const std::vector<int> views(this->ReadDatasetSlab<int>(hitGroup, "local_plane", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
     const std::vector<int> wires(this->ReadDatasetSlab<int>(hitGroup, "local_wire", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
-    const std::vector<int> times(this->ReadDatasetSlab<int>(hitGroup, "local_time", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
-    const std::vector<int> widths(this->ReadDatasetSlab<int>(hitGroup, "rms", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
+    const std::vector<float> times(this->ReadDatasetSlab<float>(hitGroup, "local_time", H5::PredType::NATIVE_FLOAT, hitOffset, nHits, 1));
+    const std::vector<float> widths(this->ReadDatasetSlab<float>(hitGroup, "rms", H5::PredType::NATIVE_FLOAT, hitOffset, nHits, 1));
     const std::vector<float> charges(this->ReadDatasetSlab<float>(hitGroup, "integral", H5::PredType::NATIVE_FLOAT, hitOffset, nHits, 1));
 
     // Use the edep table to link MC particles to hits - make sure we have edeps before attempting to load
@@ -250,8 +250,8 @@ std::vector<InputOpticalHit> MicroBooNEHDF5Reader::ReadOpticalHits(const unsigne
     const unsigned int hitOffset(m_opticalHitTableLookupMap.at(eventNumber).first);
     const unsigned int nHits(m_opticalHitTableLookupMap.at(eventNumber).second);
     const std::vector<int> ids(this->ReadDatasetSlab<int>(opHitGroup, "hit_id", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
-    const std::vector<int> peakTimes(this->ReadDatasetSlab<int>(opHitGroup, "peaktime", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
-    const std::vector<int> widths(this->ReadDatasetSlab<int>(opHitGroup, "width", H5::PredType::NATIVE_INT, hitOffset, nHits, 1));
+    const std::vector<float> peakTimes(this->ReadDatasetSlab<float>(opHitGroup, "peaktime", H5::PredType::NATIVE_FLOAT, hitOffset, nHits, 1));
+    const std::vector<float> widths(this->ReadDatasetSlab<float>(opHitGroup, "width", H5::PredType::NATIVE_FLOAT, hitOffset, nHits, 1));
     const std::vector<int> wires(this->ReadDatasetSlab<int>(opHitGroup, "wire_pos", H5::PredType::NATIVE_INT, hitOffset, nHits, 3));
     const std::vector<float> charges(this->ReadDatasetSlab<float>(opHitGroup, "pe", H5::PredType::NATIVE_FLOAT, hitOffset, nHits, 1));
 

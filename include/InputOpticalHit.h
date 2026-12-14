@@ -28,7 +28,7 @@ public:
      *  @param width the width of the pulse in time ticks
      *  @param charge the raw charge of the hit
      */
-    InputOpticalHit(const unsigned int id, const pandora::CartesianVector &pos, const unsigned int peakTime, const unsigned int width, const float charge);
+    InputOpticalHit(const unsigned int id, const pandora::CartesianVector &pos, const float peakTime, const float width, const float charge);
 
     /**
      *  @brief  Get the representation of the hit needed to create a Pandora CaloHit
@@ -56,14 +56,14 @@ public:
      *
      *  @return the peak time in ticks
      */
-    unsigned int GetPeakTime() const;
+    float GetPeakTime() const;
 
     /**
      *  @brief  Get the hit width
      *
      *  @return the hit width
      */
-    unsigned int GetWidth() const;
+    float GetWidth() const;
 
     /**
      *  @brief  Get the hit charge
@@ -75,8 +75,8 @@ public:
 private:
     unsigned int m_id;              ///< Hit id
     pandora::CartesianVector m_pos; ///< The position
-    unsigned int m_peakTime;        ///< The time tick
-    unsigned int m_width;           ///< The width in time
+    float m_peakTime;               ///< The time tick
+    float m_width;                  ///< The width in time
     float m_charge;                 ///< The charge
 };
 
@@ -97,14 +97,14 @@ inline pandora::CartesianVector InputOpticalHit::GetPosition() const
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline unsigned int InputOpticalHit::GetPeakTime() const
+inline float InputOpticalHit::GetPeakTime() const
 {
     return m_peakTime;
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline unsigned int InputOpticalHit::GetWidth() const
+inline float InputOpticalHit::GetWidth() const
 {
     return m_width;
 }

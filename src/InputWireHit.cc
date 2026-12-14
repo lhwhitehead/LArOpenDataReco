@@ -16,8 +16,8 @@
 namespace lar_open_data_reco
 {
 
-InputWireHit::InputWireHit(const unsigned int id, const pandora::HitType view, const unsigned int wire, const unsigned int tdc,
-    const unsigned int width, const float charge) :
+InputWireHit::InputWireHit(
+    const unsigned int id, const pandora::HitType view, const unsigned int wire, const float tdc, const float width, const float charge) :
     m_id(id),
     m_view(view),
     m_wire(wire),

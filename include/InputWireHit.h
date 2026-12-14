@@ -34,8 +34,7 @@ public:
      *  @param width the width of the pulse in time
      *  @param charge the raw charge of the hit
      */
-    InputWireHit(const unsigned int id, const pandora::HitType view, const unsigned int wire, const unsigned int tdc,
-        const unsigned int width, const float charge);
+    InputWireHit(const unsigned int id, const pandora::HitType view, const unsigned int wire, const float tdc, const float width, const float charge);
 
     /**
      *  @brief  Get the representation of the hit needed to create a Pandora CaloHit
@@ -70,14 +69,14 @@ public:
      *
      *  @return the time tick
      */
-    unsigned int GetTdc() const;
+    float GetTdc() const;
 
     /**
      *  @brief  Get the hit width
      *
      *  @return the hit width
      */
-    unsigned int GetWidth() const;
+    float GetWidth() const;
 
     /**
      *  @brief  Get the hit charge
@@ -105,8 +104,8 @@ private:
     unsigned int m_id;                                 ///< Hit id
     pandora::HitType m_view;                           ///< The readout plane
     unsigned int m_wire;                               ///< The wire number
-    unsigned int m_tdc;                                ///< The time tick
-    unsigned int m_width;                              ///< The width in time
+    float m_tdc;                                       ///< The time tick
+    float m_width;                                     ///< The width in time
     float m_charge;                                    ///< The charge
     std::map<unsigned int, float> m_mcContributionMap; ///< Fraction of hit charge coming from different MC particles
 };
@@ -135,14 +134,14 @@ inline unsigned int InputWireHit::GetWire() const
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline unsigned int InputWireHit::GetTdc() const
+inline float InputWireHit::GetTdc() const
 {
     return m_tdc;
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
-inline unsigned int InputWireHit::GetWidth() const
+inline float InputWireHit::GetWidth() const
 {
     return m_width;
 }

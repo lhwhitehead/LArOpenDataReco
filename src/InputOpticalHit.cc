@@ -16,8 +16,7 @@
 namespace lar_open_data_reco
 {
 
-InputOpticalHit::InputOpticalHit(
-    const unsigned int id, const pandora::CartesianVector &pos, const unsigned int peakTime, const unsigned int width, const float charge) :
+InputOpticalHit::InputOpticalHit(const unsigned int id, const pandora::CartesianVector &pos, const float peakTime, const float width, const float charge) :
     m_id(id),
     m_pos(pos),
     m_peakTime(peakTime),
